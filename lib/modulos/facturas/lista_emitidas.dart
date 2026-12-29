@@ -188,7 +188,7 @@ class _BotonFiltros extends StatelessWidget {
   );
 }
 
-/// Fila de un documento. También se usa en el detalle del cliente.
+/// Fila de un documento.
 class FilaDocumento extends StatelessWidget {
   const FilaDocumento(this.factura, {super.key, this.conFecha = false});
 

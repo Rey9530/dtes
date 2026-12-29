@@ -13,3 +13,4 @@ export 'textos.dart';
 export 'tema.dart';
 export 'listas.dart';
 export 'campo_numero.dart';
+export 'buscador.dart';

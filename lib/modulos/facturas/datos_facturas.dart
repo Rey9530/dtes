@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../nucleo/api.dart';
 import '../../nucleo/formatos.dart';
+import '../../nucleo/paginas.dart';
 import '../../nucleo/sesion.dart';
 
 /// Nombre corto del documento, como lo usa el diseño.
@@ -61,19 +62,7 @@ class ParteResumen {
   final int cantidad;
 }
 
-class ListaFacturas {
-  const ListaFacturas(this.filas, this.resumen, this.registros, {this.pagina = 1, this.falloAlContinuar});
-
-  final List<FilaFactura> filas;
-  final ResumenFacturas resumen;
-  final int registros;
-  final int pagina;
-
-  /// Error al pedir la página siguiente; lo ya cargado se conserva.
-  final Object? falloAlContinuar;
-
-  bool get hayMas => filas.length < registros;
-}
+typedef ListaFacturas = Paginas<FilaFactura, ResumenFacturas>;
 
 @immutable
 class FiltroFacturas {
@@ -106,17 +95,21 @@ class ControlFiltro extends Notifier<FiltroFacturas> {
 
 final facturasProvider = AsyncNotifierProvider.autoDispose<ControlFacturas, ListaFacturas>(ControlFacturas.new);
 
-class ControlFacturas extends AsyncNotifier<ListaFacturas> {
-  static const _porPagina = 20;
-  bool _continuando = false;
-
+class ControlFacturas extends ControlPaginas<FilaFactura, ResumenFacturas> {
   @override
   Future<ListaFacturas> build() {
-    ref.watch(cambiosProvider);
-    return _pedir(ref.watch(filtroFacturasProvider), 1);
+    ref
+      ..watch(cambiosProvider)
+      ..watch(filtroFacturasProvider);
+    return primera();
   }
 
-  Future<ListaFacturas> _pedir(FiltroFacturas f, int pagina) async {
+  @override
+  int idDe(FilaFactura fila) => fila.id;
+
+  @override
+  Future<(List<FilaFactura>, int, ResumenFacturas)> pedir(int pagina) async {
+    final f = ref.read(filtroFacturasProvider);
     final datos = await ref
         .read(apiProvider)
         .get(
@@ -126,41 +119,16 @@ class ControlFacturas extends AsyncNotifier<ListaFacturas> {
             'hasta': fechaIso(f.hasta),
             'sucursal': f.sucursal?.$1 ?? 0,
             'page': pagina,
-            'limit': _porPagina,
+            'limit': ControlPaginas.porPagina,
             'search': f.busqueda,
             'estado': f.estado,
           },
         );
-    return ListaFacturas(
+    return (
       [for (final j in datos['data'] as List) FilaFactura.deJson(j)],
-      ResumenFacturas.deJson(datos['contadores']),
       aEntero(datos['pagination']['totalRecords']),
-      pagina: pagina,
+      ResumenFacturas.deJson(datos['contadores']),
     );
-  }
-
-  /// Pide la página siguiente al llegar al final de la lista.
-  Future<void> continuar() async {
-    final actual = state.value;
-    if (_continuando || state.isLoading || actual == null || !actual.hayMas) return;
-    _continuando = true;
-    ListaFacturas nueva;
-    try {
-      final pagina = await _pedir(ref.read(filtroFacturasProvider), actual.pagina + 1);
-      final vistas = {for (final f in actual.filas) f.id};
-      nueva = ListaFacturas(
-        // Si entró una factura nueva, las páginas se corren y puede repetirse alguna.
-        [...actual.filas, ...pagina.filas.where((f) => !vistas.contains(f.id))],
-        pagina.resumen,
-        pagina.filas.isEmpty ? actual.filas.length : pagina.registros,
-        pagina: pagina.pagina,
-      );
-    } on Object catch (e) {
-      nueva = ListaFacturas(actual.filas, actual.resumen, actual.registros, pagina: actual.pagina, falloAlContinuar: e);
-    }
-    _continuando = false;
-    // Si mientras tanto cambió el filtro, este resultado ya no sirve.
-    if (ref.mounted && identical(state.value, actual) && !state.isLoading) state = AsyncData(nueva);
   }
 }
 

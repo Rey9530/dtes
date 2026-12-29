@@ -169,11 +169,12 @@ class _CampoState extends State<Campo> {
             filled: true,
             fillColor: w.bloqueado ? Colores.campoBloqueado : Colores.tarjeta,
             isDense: true,
-            contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 15),
+            // Flutter suma 4 a cada lado: quedan los 14 del diseño.
+            contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 15),
             prefixIcon: w.icono == null
                 ? null
                 : Padding(
-                    padding: const EdgeInsets.only(left: 14, right: 10),
+                    padding: const EdgeInsets.only(left: 14, right: 6),
                     child: Icono(w.icono!, tamano: 20, color: Colores.texto2),
                   ),
             prefixIconConstraints: const BoxConstraints(minHeight: 52),

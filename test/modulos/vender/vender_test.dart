@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:helixsys_erp/nucleo/sesion.dart';
 
 import '../../apoyo/apoyo.dart';
+import '../../apoyo/datos_clientes.dart' show ana, prepararClientes;
 import '../../apoyo/datos_venta.dart';
 
 void main() {
@@ -162,6 +163,17 @@ void main() {
     expect(find.text('Ir a la ficha del cliente'), findsOneWidget);
     await tocar(t, find.text('Elegir otro método'));
     expect(find.text('Transferencia'), findsOneWidget);
+
+    prepararClientes(e);
+    e.servidor.responder('PUT /facturacion/cliente/11', ana);
+    await tocar(t, find.text('Habilitar'));
+    await tocar(t, find.text('Ir a la ficha del cliente'));
+    expect(find.text('Paso 5 de 5'), findsOneWidget);
+    await tocar(t, find.text('Sí'));
+    await tocar(t, boton('Actualizar'));
+    expect(find.text('Cobro'), findsNothing);
+    expect(campo('Días de crédito'), findsOneWidget, reason: 'vuelve a la venta con Crédito elegido');
+    await capturar(t, '05-credito-habilitado');
   });
 
   testWidgets('rechazo de Hacienda: la factura existe y el carrito queda vacío', (t) async {

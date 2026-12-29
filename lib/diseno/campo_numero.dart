@@ -13,6 +13,7 @@ class CampoNumero extends StatefulWidget {
     this.decimales = 2,
     this.pista,
     this.icono,
+    this.error,
     this.bloqueado = false,
   });
 
@@ -26,6 +27,7 @@ class CampoNumero extends StatefulWidget {
   final int decimales;
   final String? pista;
   final String? icono;
+  final String? error;
   final bool bloqueado;
 
   @override
@@ -74,6 +76,7 @@ class _CampoNumeroState extends State<CampoNumero> {
     foco: _foco,
     pista: widget.pista,
     icono: widget.icono,
+    error: widget.error,
     bloqueado: widget.bloqueado,
     teclado: TextInputType.numberWithOptions(decimal: widget.decimales > 0),
     formatos: [

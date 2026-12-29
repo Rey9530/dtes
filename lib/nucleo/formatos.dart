@@ -1,3 +1,4 @@
+import 'package:flutter/widgets.dart' show StringCharacters;
 import 'package:intl/intl.dart';
 
 final _miles = NumberFormat('#,##0.00', 'en_US');
@@ -90,3 +91,6 @@ String simplificar(String v) {
       .trim()
       .replaceAll(RegExp(r'\s+'), ' ');
 }
+
+/// Primera letra de un nombre, para el círculo que lo acompaña.
+String inicial(String nombre) => nombre.trim().isEmpty ? '?' : nombre.trim().characters.first.toUpperCase();
