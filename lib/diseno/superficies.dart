@@ -46,7 +46,10 @@ class Linea extends StatelessWidget {
   const Linea({super.key});
 
   @override
-  Widget build(BuildContext context) => const ColoredBox(color: Colores.linea, child: SizedBox(height: 1));
+  Widget build(BuildContext context) => const ColoredBox(
+    color: Colores.linea,
+    child: SizedBox(width: double.infinity, height: 1),
+  );
 }
 
 /// Fila que se toca y lleva a otra pantalla: icono, texto y flecha.

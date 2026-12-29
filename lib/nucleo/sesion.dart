@@ -90,6 +90,9 @@ class AlmacenSeguro implements Almacen {
 
 final almacenProvider = Provider<Almacen>((ref) => AlmacenSeguro());
 
+/// Venta en curso; se borra al cerrar sesión.
+const claveVenta = 'venta';
+
 /// Cambia cuando la app crea, anula o cobra algo. Las listas y totales lo observan para volver a cargarse.
 final cambiosProvider = NotifierProvider<Cambios, int>(Cambios.new);
 
@@ -187,7 +190,10 @@ class ControlSesion extends Notifier<Sesion> {
     _api.token = null;
     state = Sesion(FaseSesion.cerrada, vencida: vencida);
     unawaited(ref.read(archivosProvider).limpiar());
-    await ref.read(almacenProvider).guardar(_clave, null);
+    final almacen = ref.read(almacenProvider);
+    await almacen.guardar(_clave, null);
+    // Si solo venció la sesión, la venta espera a que el mismo usuario vuelva a entrar.
+    if (!vencida) await almacen.guardar(claveVenta, null);
   }
 
   Future<void> _guardar() => ref

@@ -10,6 +10,7 @@ import 'modulos/armazon.dart';
 import 'modulos/facturas/pantalla_factura.dart';
 import 'modulos/facturas/pantalla_facturas.dart';
 import 'modulos/inicio/pantalla_inicio.dart';
+import 'modulos/vender/pantalla_vender.dart';
 import 'nucleo/sesion.dart';
 
 /// Todas las pantallas de la app. La sesión decide a cuáles se puede entrar.
@@ -62,6 +63,7 @@ final rutasProvider = Provider<GoRouter>((ref) {
             ),
         ],
       ),
+      GoRoute(path: '/vender', builder: (_, _) => const PantallaVender()),
       GoRoute(
         path: '/factura/:id',
         builder: (_, estado) =>

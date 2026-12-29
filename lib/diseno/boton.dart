@@ -44,6 +44,7 @@ class Boton extends StatelessWidget {
     };
 
     return Semantics(
+      container: true,
       button: true,
       enabled: activo,
       liveRegion: ocupado,

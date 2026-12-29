@@ -87,6 +87,7 @@ class Campo extends StatefulWidget {
     this.alEnviar,
     this.accion,
     this.autocompletar,
+    this.foco,
   });
 
   final String etiqueta;
@@ -109,6 +110,7 @@ class Campo extends StatefulWidget {
   final ValueChanged<String>? alEnviar;
   final TextInputAction? accion;
   final Iterable<String>? autocompletar;
+  final FocusNode? foco;
 
   @override
   State<Campo> createState() => _CampoState();
@@ -145,6 +147,7 @@ class _CampoState extends State<Campo> {
         label: w.etiqueta,
         child: TextField(
           controller: w.control,
+          focusNode: w.foco,
           enabled: !w.bloqueado,
           obscureText: _oculto,
           autocorrect: !w.clave,

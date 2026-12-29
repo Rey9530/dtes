@@ -124,6 +124,7 @@ class _Encabezado extends ConsumerWidget {
                 ),
               ),
               Semantics(
+                container: true,
                 button: true,
                 label: 'Mi perfil',
                 child: InkWell(

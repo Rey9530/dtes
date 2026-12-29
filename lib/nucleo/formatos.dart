@@ -78,3 +78,15 @@ bool esCorreo(String v) => RegExp(r'^[^\s@;,]+@[^\s@;,]+\.[^\s@;,.]{2,}$').hasMa
 
 /// `2`, `1.5`: sin ceros de más.
 String cantidadLegible(num n) => n == n.roundToDouble() ? n.toStringAsFixed(0) : '${(n * 10000).round() / 10000}';
+
+/// Para buscar: sin tildes, en minúsculas y con un solo espacio entre palabras.
+String simplificar(String v) {
+  const con = 'áàäâéèëêíìïîóòöôúùüûñ', sin = 'aaaaeeeeiiiioooouuuun';
+  return v
+      .toLowerCase()
+      .split('')
+      .map((c) => con.contains(c) ? sin[con.indexOf(c)] : c)
+      .join()
+      .trim()
+      .replaceAll(RegExp(r'\s+'), ' ');
+}
