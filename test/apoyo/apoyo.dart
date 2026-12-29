@@ -221,7 +221,7 @@ final _claveCaptura = GlobalKey();
 
 /// Guarda la pantalla en la carpeta `CAPTURAS`; sin esa variable no hace nada.
 /// `CAPTURAS=/ruta flutter test` sirve para comparar con `docs-app-movil/diseno/vistas`.
-Future<void> capturar(WidgetTester tester, String nombre) async {
+Future<void> capturar(WidgetTester tester, String nombre, {double escala = 1}) async {
   final carpeta = Platform.environment['CAPTURAS'];
   if (carpeta == null) return;
   await tester.runAsync(() async {
@@ -230,7 +230,7 @@ Future<void> capturar(WidgetTester tester, String nombre) async {
   await tester.pump();
   await tester.runAsync(() async {
     final capa = _claveCaptura.currentContext!.findRenderObject()! as RenderRepaintBoundary;
-    final imagen = await capa.toImage();
+    final imagen = await capa.toImage(pixelRatio: escala);
     final bytes = await imagen.toByteData(format: ui.ImageByteFormat.png);
     await File('$carpeta/$nombre.png').create(recursive: true).then((f) => f.writeAsBytes(bytes!.buffer.asUint8List()));
   });

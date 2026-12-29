@@ -40,3 +40,4 @@ CAPTURAS=/tmp/capturas flutter test   # además guarda imágenes para compararla
    keyPassword=…
    ```
 3. Subir el número de `version` en `pubspec.yaml` y ejecutar `flutter build appbundle`.
+4. Textos, imágenes y pasos de la tienda: `tienda/ficha.md`.

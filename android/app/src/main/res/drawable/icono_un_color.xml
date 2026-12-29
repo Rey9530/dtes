@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Para los iconos con el color del tema (Android 13 en adelante). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <group android:scaleX="0.387" android:scaleY="0.387" android:translateX="24.975" android:translateY="40.068">
+        <path android:fillColor="#FFFFFF" android:pathData="M0.8,0 L20,0 L70.2,36 L20,72 L0.8,72 L50.8,36 Z M149.6,0 L130.4,0 L79.8,36 L130.4,72 L149.6,72 L99.4,36 Z"/>
+    </group>
+</vector>

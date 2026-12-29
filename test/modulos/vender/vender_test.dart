@@ -299,6 +299,32 @@ void main() {
     expect(e.almacen.datos[claveVenta], isNull);
   });
 
+  testWidgets('la sesión vence a media venta: al volver a entrar sigue ahí', (t) async {
+    await abrir(t);
+    await llenar(t);
+    e.servidor.fallar('GET /x', const Falla(401, 'Unauthorized'));
+    await provocar(t, e, '/x');
+    expect(find.text('Tu sesión venció. Inicia sesión de nuevo.'), findsOneWidget);
+    e.servidor.responder('POST /auth/sign-in', {...usuarioPrueba, 'token': 'otro'});
+    await escribir(t, 'Correo electrónico', 'andrea@cafe-ejemplo.test');
+    await escribir(t, 'Contraseña', 'ejemplo123');
+    await tocar(t, find.widgetWithText(InkWell, 'Iniciar sesión'));
+    await tocar(t, find.text('Vender'));
+    expect(find.text('3 ítems'), findsOneWidget);
+  });
+
+  testWidgets('la cuenta se bloquea a media venta: al desbloquearla sigue ahí', (t) async {
+    await abrir(t);
+    await llenar(t);
+    e.servidor.fallar('GET /x', const Falla(402, 'Suspendida'));
+    await provocar(t, e, '/x');
+    expect(find.text('Cuenta bloqueada'), findsOneWidget);
+    e.servidor.responder('GET /suscripcion/estado', {'estado': 'activo'});
+    await tocar(t, find.text('Reintentar'));
+    await tocar(t, find.text('Vender'));
+    expect(find.text('3 ítems'), findsOneWidget);
+  });
+
   testWidgets('la venta de otro usuario no se muestra', (t) async {
     e.almacen.datos[claveVenta] = jsonEncode({
       'usuario': 99, 'documento': 1, 'notas': '', 'enviada': true, 'cliente': null, 'lineas': <dynamic>[], //
