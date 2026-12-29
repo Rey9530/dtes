@@ -6,6 +6,10 @@ import 'diseno/diseno.dart';
 import 'modulos/acceso/pantalla_bloqueada.dart';
 import 'modulos/acceso/pantalla_login.dart';
 import 'modulos/acceso/pantalla_recuperar.dart';
+import 'modulos/armazon.dart';
+import 'modulos/facturas/pantalla_factura.dart';
+import 'modulos/facturas/pantalla_facturas.dart';
+import 'modulos/inicio/pantalla_inicio.dart';
 import 'nucleo/sesion.dart';
 
 /// Todas las pantallas de la app. La sesión decide a cuáles se puede entrar.
@@ -44,9 +48,24 @@ final rutasProvider = Provider<GoRouter>((ref) {
           ),
         ],
       ),
+      StatefulShellRoute.indexedStack(
+        builder: (_, _, pestanas) => Armazon(pestanas),
+        branches: [
+          for (final (ruta, pantalla) in const [
+            ('/inicio', PantallaInicio()),
+            ('/facturas', PantallaFacturas()),
+            ('/clientes', Pantalla(superior: BarraSuperior('Clientes'))),
+            ('/por-cobrar', Pantalla(superior: BarraSuperior('Por cobrar'))),
+          ])
+            StatefulShellBranch(
+              routes: [GoRoute(path: ruta, builder: (_, _) => pantalla)],
+            ),
+        ],
+      ),
       GoRoute(
-        path: '/inicio',
-        builder: (_, _) => const Pantalla(superior: BarraSuperior('Inicio')),
+        path: '/factura/:id',
+        builder: (_, estado) =>
+            PantallaFactura(int.parse(estado.pathParameters['id']!), encabezado: estado.extra as (String, String)?),
       ),
     ],
   );

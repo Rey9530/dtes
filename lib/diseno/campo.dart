@@ -267,3 +267,11 @@ class CampoLista extends StatelessWidget {
     );
   }
 }
+
+/// Calendario del sistema. Devuelve `null` si se cancela.
+Future<DateTime?> elegirFecha(BuildContext context, DateTime actual) => showDatePicker(
+  context: context,
+  initialDate: actual,
+  firstDate: DateTime(2020),
+  lastDate: DateTime(DateTime.now().year + 1, 12, 31),
+);

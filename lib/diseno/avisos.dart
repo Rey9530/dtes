@@ -56,8 +56,8 @@ class Aviso extends StatelessWidget {
   }
 }
 
-/// Aviso breve de éxito que aparece abajo y se quita solo.
-void mostrarAvisoBreve(BuildContext context, String mensaje) {
+/// Aviso breve que aparece abajo y se quita solo.
+void mostrarAvisoBreve(BuildContext context, String mensaje, {bool error = false}) {
   ScaffoldMessenger.of(context)
     ..hideCurrentSnackBar()
     ..showSnackBar(
@@ -71,7 +71,9 @@ void mostrarAvisoBreve(BuildContext context, String mensaje) {
         content: Row(
           spacing: 10,
           children: [
-            const Icono('checkbox-circle-fill', color: Colores.lima),
+            error
+                ? const Icono('error-warning-fill', color: Colores.alerta)
+                : const Icono('checkbox-circle-fill', color: Colores.lima),
             Expanded(
               child: Text(
                 mensaje,

@@ -11,6 +11,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:helixsys_erp/app.dart';
 import 'package:helixsys_erp/nucleo/api.dart';
+import 'package:helixsys_erp/nucleo/archivos.dart';
 import 'package:helixsys_erp/nucleo/sesion.dart';
 
 /// Una petición que llegó al servidor falso.
@@ -91,6 +92,20 @@ class AlmacenMemoria implements Almacen {
   Future<void> guardar(String clave, String? valor) async => valor == null ? datos.remove(clave) : datos[clave] = valor;
 }
 
+/// Anota lo que se habría compartido o impreso.
+class ArchivosFalsos implements Archivos {
+  final List<String> acciones = [];
+
+  @override
+  Future<void> compartir(Uint8List bytes, String nombre) async => acciones.add('compartir $nombre');
+
+  @override
+  Future<void> imprimir(Uint8List bytes, String nombre) async => acciones.add('imprimir $nombre');
+
+  @override
+  Future<void> limpiar() async => acciones.add('limpiar');
+}
+
 const usuarioPrueba = {
   'id': 7,
   'usuario': 'andrea@cafe-ejemplo.test',
@@ -113,12 +128,14 @@ class Entorno {
 
   final servidor = ServidorFalso();
   final almacen = AlmacenMemoria();
+  final archivos = ArchivosFalsos();
 
   late final contenedor = ProviderContainer(
     retry: (_, _) => null,
     overrides: [
       apiProvider.overrideWithValue(Api(dio: Dio()..httpClientAdapter = servidor)),
       almacenProvider.overrideWithValue(almacen),
+      archivosProvider.overrideWithValue(archivos),
     ],
   );
 }

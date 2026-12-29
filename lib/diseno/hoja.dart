@@ -25,50 +25,55 @@ Future<T?> mostrarHoja<T>(BuildContext context, {required WidgetBuilder contenid
 
 /// Contenido de una hoja: asa, título, botón de cerrar, bloques y acciones.
 class Hoja extends StatelessWidget {
-  const Hoja(this.nombre, {super.key, required this.children, this.acciones = const []});
+  const Hoja(this.nombre, {super.key, required this.children, this.acciones = const [], this.ocupada = false});
 
+  /// Hay una operación en curso: no se puede cerrar.
+  final bool ocupada;
   final String nombre;
   final List<Widget> children;
   final List<Widget> acciones;
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
-    child: SafeArea(
-      top: false,
-      minimum: const EdgeInsets.only(bottom: 24),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(
-            margin: const EdgeInsets.only(top: 8),
-            width: 36,
-            height: 4,
-            decoration: BoxDecoration(color: Colores.bordeBoton, borderRadius: BorderRadius.circular(4)),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 8, 0),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Semantics(header: true, child: Text(nombre, style: titulo(19))),
-                ),
-                BotonIcono('close-line', 'Cerrar', alTocar: () => Navigator.of(context).pop()),
-              ],
+  Widget build(BuildContext context) => PopScope(
+    canPop: !ocupada,
+    child: Padding(
+      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+      child: SafeArea(
+        top: false,
+        minimum: const EdgeInsets.only(bottom: 24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              margin: const EdgeInsets.only(top: 8),
+              width: 36,
+              height: 4,
+              decoration: BoxDecoration(color: Colores.bordeBoton, borderRadius: BorderRadius.circular(4)),
             ),
-          ),
-          Flexible(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: 16, children: children),
-            ),
-          ),
-          if (acciones.isNotEmpty)
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
-              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: 8, children: acciones),
+              padding: const EdgeInsets.fromLTRB(16, 8, 8, 0),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Semantics(header: true, child: Text(nombre, style: titulo(19))),
+                  ),
+                  BotonIcono('close-line', 'Cerrar', alTocar: ocupada ? null : () => Navigator.of(context).pop()),
+                ],
+              ),
             ),
-        ],
+            Flexible(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: 16, children: children),
+              ),
+            ),
+            if (acciones.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: 8, children: acciones),
+              ),
+          ],
+        ),
       ),
     ),
   );

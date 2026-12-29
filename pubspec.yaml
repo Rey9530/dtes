@@ -23,6 +23,8 @@ dependencies:
   share_plus: ^13.3.1
   shared_preferences: ^2.5.5
   url_launcher: ^6.3.2
+  # Fijado: image 4.11.0 no compila con la versión de archive que exige pdf 3.12.
+  image: <4.11.0
 
 dev_dependencies:
   flutter_test:

@@ -29,8 +29,35 @@ int aEntero(dynamic v) => aNumero(v).toInt();
 
 String aTexto(dynamic v) => v == null ? '' : '$v'.trim();
 
-/// Momento que guardó el servidor, en la hora del teléfono.
-DateTime? aFecha(dynamic v) => v is String ? DateTime.tryParse(v)?.toLocal() : null;
+/// Los días de venta se cortan en hora de El Salvador (UTC−6, sin horario de verano), esté donde esté el teléfono.
+DateTime _enElSalvador(DateTime f) => f.toUtc().subtract(const Duration(hours: 6));
+
+/// Momento que guardó el servidor, en hora de El Salvador.
+DateTime? aFecha(dynamic v) {
+  final f = v is String ? DateTime.tryParse(v) : null;
+  return f == null ? null : _enElSalvador(f);
+}
+
+DateTime ahora() => _enElSalvador(DateTime.now());
+
+/// Hoy, sin hora.
+DateTime hoy() {
+  final a = ahora();
+  return DateTime(a.year, a.month, a.day);
+}
+
+/// `28 dic 2026`
+String fechaLarga(DateTime f) => '${f.day} ${_meses[f.month - 1]} ${f.year}';
+const _meses = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+
+/// `19.28%`
+String porcentaje(num valor, {int decimales = 2}) => '${valor.toStringAsFixed(decimales)}%';
+
+/// `1 factura`, `5 facturas`
+String cuantos(int n, String uno, String varios) => '$n ${n == 1 ? uno : varios}';
+
+/// Número de documento sin los ceros de la izquierda.
+String sinCeros(String numero) => numero.replaceFirst(RegExp(r'^0+(?=.)'), '');
 
 /// Hacienda y el servidor devuelven sus observaciones con etiquetas HTML.
 String sinHtml(String html) => html
@@ -48,3 +75,6 @@ String sinHtml(String html) => html
     .join('\n');
 
 bool esCorreo(String v) => RegExp(r'^[^\s@;,]+@[^\s@;,]+\.[^\s@;,.]{2,}$').hasMatch(v.trim());
+
+/// `2`, `1.5`: sin ceros de más.
+String cantidadLegible(num n) => n == n.roundToDouble() ? n.toStringAsFixed(0) : '${(n * 10000).round() / 10000}';

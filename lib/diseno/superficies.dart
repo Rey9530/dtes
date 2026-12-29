@@ -135,8 +135,9 @@ class EncabezadoLista extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Row(
     spacing: 8,
+    mainAxisAlignment: MainAxisAlignment.spaceBetween,
     children: [
-      Expanded(child: Text(nombre, style: titulo(15))),
+      Flexible(child: Text(nombre, style: titulo(15))),
       Flexible(
         child: Text(detalle, textAlign: TextAlign.right, style: apagado(13)),
       ),

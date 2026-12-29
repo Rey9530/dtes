@@ -1,9 +1,11 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 import 'api.dart';
+import 'archivos.dart';
 import 'errores.dart';
 import 'formatos.dart';
 
@@ -15,6 +17,7 @@ class Usuario {
     required this.nombres,
     required this.apellidos,
     required this.empresa,
+    this.imprimeTicket = false,
   });
 
   Usuario.deJson(Map<String, dynamic> j)
@@ -22,7 +25,8 @@ class Usuario {
       correo = aTexto(j['usuario']),
       nombres = aTexto(j['nombres']),
       apellidos = aTexto(j['apellidos']),
-      empresa = aTexto(j['nombre_comercial']).isNotEmpty ? aTexto(j['nombre_comercial']) : aTexto(j['nombre_sistema']);
+      empresa = aTexto(j['nombre_comercial']).isNotEmpty ? aTexto(j['nombre_comercial']) : aTexto(j['nombre_sistema']),
+      imprimeTicket = j['tipo_impresion'] == 'TICKET';
 
   final int id;
   final String correo;
@@ -30,12 +34,21 @@ class Usuario {
   final String apellidos;
   final String empresa;
 
+  /// La empresa imprime en ticket, no solo en hoja carta.
+  final bool imprimeTicket;
+
   String get nombreCompleto => '$nombres $apellidos'.trim();
 
   String get iniciales => [nombres, apellidos].where((p) => p.isNotEmpty).map((p) => p[0].toUpperCase()).join();
 
-  Usuario conNombre(String nombres, String apellidos) =>
-      Usuario(id: id, correo: correo, nombres: nombres, apellidos: apellidos, empresa: empresa);
+  Usuario conNombre(String nombres, String apellidos) => Usuario(
+    id: id,
+    correo: correo,
+    nombres: nombres,
+    apellidos: apellidos,
+    empresa: empresa,
+    imprimeTicket: imprimeTicket,
+  );
 
   Map<String, dynamic> aJson() => {
     'id': id,
@@ -43,6 +56,7 @@ class Usuario {
     'nombres': nombres,
     'apellidos': apellidos,
     'nombre_sistema': empresa,
+    'tipo_impresion': imprimeTicket ? 'TICKET' : 'NINGUNO',
   };
 }
 
@@ -75,6 +89,16 @@ class AlmacenSeguro implements Almacen {
 }
 
 final almacenProvider = Provider<Almacen>((ref) => AlmacenSeguro());
+
+/// Cambia cuando la app crea, anula o cobra algo. Las listas y totales lo observan para volver a cargarse.
+final cambiosProvider = NotifierProvider<Cambios, int>(Cambios.new);
+
+class Cambios extends Notifier<int> {
+  @override
+  int build() => 0;
+
+  void avisar() => state++;
+}
 
 final sesionProvider = NotifierProvider<ControlSesion, Sesion>(ControlSesion.new);
 
@@ -162,6 +186,7 @@ class ControlSesion extends Notifier<Sesion> {
   Future<void> _cerrar({required bool vencida}) async {
     _api.token = null;
     state = Sesion(FaseSesion.cerrada, vencida: vencida);
+    unawaited(ref.read(archivosProvider).limpiar());
     await ref.read(almacenProvider).guardar(_clave, null);
   }
 

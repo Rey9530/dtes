@@ -241,14 +241,18 @@ class BarraNavegacion extends StatelessWidget {
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: 60),
           child: Column(
+            mainAxisSize: MainAxisSize.min,
             mainAxisAlignment: MainAxisAlignment.center,
             spacing: 4,
             children: [
               Icono('$icono-${activa ? 'fill' : 'line'}', tamano: 24, color: color),
-              Text(
-                nombre,
-                maxLines: 1,
-                style: texto(12, color: color, peso: activa ? negrita : media),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  nombre,
+                  maxLines: 1,
+                  style: texto(12, color: color, peso: activa ? negrita : media),
+                ),
               ),
             ],
           ),
