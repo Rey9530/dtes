@@ -24,7 +24,7 @@ class PantallaFacturas extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final actual = ref.watch(pestanaFacturasProvider);
-    final errores = ref.watch(erroresProvider).value?.documentos.length ?? 0;
+    final errores = ref.watch(erroresProvider).value?.facturas.length ?? 0;
     return Pantalla(
       superior: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

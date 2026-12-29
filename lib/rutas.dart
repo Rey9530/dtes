@@ -7,6 +7,8 @@ import 'modulos/acceso/pantalla_bloqueada.dart';
 import 'modulos/acceso/pantalla_login.dart';
 import 'modulos/acceso/pantalla_recuperar.dart';
 import 'modulos/armazon.dart';
+import 'modulos/errores/pantalla_contingencia.dart';
+import 'modulos/errores/pantalla_error.dart';
 import 'modulos/facturas/pantalla_factura.dart';
 import 'modulos/facturas/pantalla_facturas.dart';
 import 'modulos/inicio/pantalla_inicio.dart';
@@ -64,6 +66,8 @@ final rutasProvider = Provider<GoRouter>((ref) {
         ],
       ),
       GoRoute(path: '/vender', builder: (_, _) => const PantallaVender()),
+      GoRoute(path: '/error/:id', builder: (_, estado) => PantallaError(int.parse(estado.pathParameters['id']!))),
+      GoRoute(path: '/contingencia', builder: (_, _) => const PantallaContingencia()),
       GoRoute(
         path: '/factura/:id',
         builder: (_, estado) =>

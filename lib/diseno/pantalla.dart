@@ -12,6 +12,7 @@ class Pantalla extends StatelessWidget {
     super.key,
     this.superior,
     this.children = const [],
+    this.alFondo,
     this.contenido,
     this.inferior,
     this.separacion = 16,
@@ -26,6 +27,9 @@ class Pantalla extends StatelessWidget {
   /// Bloques en columna, con margen de 16 y desplazamiento.
   final List<Widget> children;
 
+  /// Último bloque, pegado abajo cuando sobra espacio.
+  final Widget? alFondo;
+
   /// Sustituye a [children] cuando la pantalla necesita otra disposición.
   final Widget? contenido;
   final Widget? inferior;
@@ -39,17 +43,7 @@ class Pantalla extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    Widget cuerpo =
-        contenido ??
-        ListView.separated(
-          controller: desplazamiento,
-          physics: const AlwaysScrollableScrollPhysics(),
-          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-          padding: const EdgeInsets.all(16),
-          itemCount: children.length,
-          separatorBuilder: (_, _) => SizedBox(height: separacion),
-          itemBuilder: (_, i) => children[i],
-        );
+    Widget cuerpo = contenido ?? (alFondo == null ? _lista() : _listaConFondo());
     if (alRefrescar != null) {
       cuerpo = RefreshIndicator(color: Colores.enlace, onRefresh: alRefrescar!, child: cuerpo);
     }
@@ -77,6 +71,38 @@ class Pantalla extends StatelessWidget {
       ),
     );
   }
+
+  Widget _lista() => ListView.separated(
+    controller: desplazamiento,
+    physics: const AlwaysScrollableScrollPhysics(),
+    keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+    padding: const EdgeInsets.all(16),
+    itemCount: children.length,
+    separatorBuilder: (_, _) => SizedBox(height: separacion),
+    itemBuilder: (_, i) => children[i],
+  );
+
+  Widget _listaConFondo() => CustomScrollView(
+    controller: desplazamiento,
+    physics: const AlwaysScrollableScrollPhysics(),
+    slivers: [
+      SliverPadding(
+        padding: const EdgeInsets.all(16),
+        sliver: SliverList.separated(
+          itemCount: children.length,
+          separatorBuilder: (_, _) => SizedBox(height: separacion),
+          itemBuilder: (_, i) => children[i],
+        ),
+      ),
+      SliverFillRemaining(
+        hasScrollBody: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+          child: Align(alignment: Alignment.bottomCenter, child: alFondo),
+        ),
+      ),
+    ],
+  );
 }
 
 /// Barra superior blanca con título.

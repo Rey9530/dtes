@@ -244,10 +244,7 @@ class VentaRechazada extends ConsumerWidget {
     return _Final(
       exito: false,
       nombre: 'Error al procesar',
-      detalle: [
-        _nombreDocumento(resultado.documento),
-        if (reciente != null) 'N.º ${aTexto(reciente['numero_factura'])}',
-      ].join(' '),
+      detalle: [_nombreDocumento(resultado.documento), if (reciente != null) 'N.º ${reciente.numero}'].join(' '),
       alSalir: alSalir,
       acciones: [
         Boton(
@@ -256,7 +253,7 @@ class VentaRechazada extends ConsumerWidget {
           alTocar: () {
             ref.read(pestanaFacturasProvider.notifier).elegir(PestanaFacturas.conErrores);
             context.go('/facturas');
-            if (reciente != null) context.push('/error/${reciente['id_factura']}');
+            if (reciente != null) context.push('/error/${reciente.id}');
           },
         ),
         Boton('Nueva venta', tipo: TipoBoton.texto, alTocar: alVender),

@@ -49,7 +49,7 @@ class _PantallaInicioState extends ConsumerState<PantallaInicio> {
   Widget build(BuildContext context) {
     final indicadores = ref.watch(indicadoresProvider);
     final porCobrar = ref.watch(resumenPorCobrarProvider);
-    final errores = ref.watch(erroresProvider).value?.documentos.length ?? 0;
+    final errores = ref.watch(erroresProvider).value?.facturas.length ?? 0;
 
     return Pantalla(
       barraOscura: true,

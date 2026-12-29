@@ -34,6 +34,7 @@ class Boton extends StatelessWidget {
     final activo = alTocar != null && !ocupado;
     final conDegradado = activo && tipo == TipoBoton.principal;
     final (Color fondo, Color frente, Color? borde) = switch (tipo) {
+      TipoBoton.texto || TipoBoton.textoPeligro when !activo => (Colors.transparent, Colores.texto2, null),
       _ when !activo => (Colores.desactivado, Colores.texto2, null),
       TipoBoton.principal => (Colors.transparent, Colores.tinta, null),
       TipoBoton.secundario => (Colores.tarjeta, Colores.texto, Colores.bordeBoton),

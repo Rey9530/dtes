@@ -226,6 +226,7 @@ class CampoLista extends StatelessWidget {
       error: error,
       ayuda: ayuda,
       child: Semantics(
+        container: true,
         button: true,
         enabled: alTocar != null,
         label: etiqueta,
@@ -277,4 +278,12 @@ Future<DateTime?> elegirFecha(BuildContext context, DateTime actual) => showDate
   initialDate: actual,
   firstDate: DateTime(2020),
   lastDate: DateTime(DateTime.now().year + 1, 12, 31),
+);
+
+/// Reloj del sistema, en formato de 24 horas como lo pide Hacienda.
+Future<TimeOfDay?> elegirHora(BuildContext context, TimeOfDay actual) => showTimePicker(
+  context: context,
+  initialTime: actual,
+  builder: (context, reloj) =>
+      MediaQuery(data: MediaQuery.of(context).copyWith(alwaysUse24HourFormat: true), child: reloj!),
 );

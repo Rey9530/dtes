@@ -24,7 +24,16 @@ class SliverTarjeta extends StatelessWidget {
     ),
     sliver: SliverList.separated(
       itemCount: filas,
-      itemBuilder: (_, i) => Material(type: MaterialType.transparency, child: constructor(i)),
+      // El fondo de color de una fila no debe salirse de las esquinas.
+      itemBuilder: (_, i) => Material(
+        color: Colors.transparent,
+        clipBehavior: i == 0 || i == filas - 1 ? Clip.antiAlias : Clip.none,
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(i == 0 ? 14 : 0),
+          bottom: Radius.circular(i == filas - 1 ? 14 : 0),
+        ),
+        child: constructor(i),
+      ),
       separatorBuilder: (_, _) => const Linea(),
     ),
   );
