@@ -170,8 +170,10 @@ void main() {
     await tocar(t, find.text('Ir a la ficha del cliente'));
     expect(find.text('Paso 5 de 5'), findsOneWidget);
     await tocar(t, find.text('Sí'));
+    await escribir(t, 'Días de crédito *', '15');
     await tocar(t, boton('Actualizar'));
     expect(find.text('Cobro'), findsNothing);
+    expect(t.widget<TextField>(campo('Días de crédito')).controller!.text, '15', reason: 'propone los del cliente');
     expect(campo('Días de crédito'), findsOneWidget, reason: 'vuelve a la venta con Crédito elegido');
     await capturar(t, '05-credito-habilitado');
   });

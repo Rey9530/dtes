@@ -96,6 +96,7 @@ class ClienteVenta {
       nit = aTexto(json['nit']),
       dui = aTexto(json['dui']),
       conCredito = aNumero(json['credito']) > 0,
+      dias = aEntero(json['dias_credito']) > 0 ? aEntero(json['dias_credito']) : 30,
       retiene = json['retencion'] == true || json['retencion'] == 1,
       idTipo = json['id_tipo_cliente'] as int?;
 
@@ -105,6 +106,9 @@ class ClienteVenta {
   final String nit;
   final String dui;
   final bool conCredito;
+
+  /// Días que se proponen al venderle a crédito.
+  final int dias;
 
   /// Es agente de retención de IVA (1 %).
   final bool retiene;

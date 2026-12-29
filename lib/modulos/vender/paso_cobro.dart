@@ -85,8 +85,10 @@ class _PasoCobroState extends ConsumerState<PasoCobro> {
     // La ficha devuelve el cliente ya guardado; la venta sigue como estaba.
     final guardado = await context.push<Map<String, dynamic>>('/cliente/${cliente.id}/credito');
     if (guardado == null || !mounted) return;
-    ref.read(ventaProvider.notifier).elegirCliente(ClienteVenta.deJson({...cliente.json, ...guardado}));
-    if (aNumero(guardado['credito']) > 0) _cambiar(_pago.conMetodo(MetodoPago.credito));
+    final nuevo = ClienteVenta.deJson({...cliente.json, ...guardado});
+    ref.read(ventaProvider.notifier).elegirCliente(nuevo);
+    // `_pago` aún es el de antes de cambiar el cliente.
+    if (nuevo.conCredito) _cambiar(_pago.conMetodo(MetodoPago.credito).conDias(nuevo.dias));
   }
 
   @override

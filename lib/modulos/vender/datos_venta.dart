@@ -174,7 +174,8 @@ class ControlVenta extends AsyncNotifier<Venta> {
 
   void quitar(int i) => _conLineas([..._venta.lineas]..removeAt(i));
 
-  void elegirCliente(ClienteVenta? c) => _cambiar(_venta.con(cliente: () => c, pago: _venta.pago.conRecibido(null)));
+  void elegirCliente(ClienteVenta? c) =>
+      _cambiar(_venta.con(cliente: () => c, pago: _venta.pago.conRecibido(null).conDias(c?.dias ?? 30)));
 
   void cambiarPago(Pago pago) => _cambiar(_venta.con(pago: pago));
 

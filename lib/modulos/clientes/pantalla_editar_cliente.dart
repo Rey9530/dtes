@@ -86,6 +86,7 @@ class _PantallaEditarClienteState extends ConsumerState<PantallaEditarCliente> {
         ...guardado,
         // El servidor no los devuelve al guardar y la factura los necesita.
         'credito': f.conCredito ? 1 : 0,
+        'dias_credito': f.dias,
         'retencion': f.retiene,
         if (actividad != null) 'DTEActividadEconomica': {'nombre': actividad},
       });

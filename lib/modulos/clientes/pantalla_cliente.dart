@@ -31,7 +31,7 @@ class _PantallaClienteState extends ConsumerState<PantallaCliente> {
     });
     try {
       final pdf = await ref.read(servicioClientesProvider).estadoCuenta(c.id);
-      final nombre = simplificar(c.nombre).replaceAll(RegExp('[^a-z0-9]+'), '-');
+      final nombre = simplificar(c.nombre).replaceAll(RegExp('[^a-z0-9]+'), ' ').trim().replaceAll(' ', '-');
       await ref.read(archivosProvider).compartir(pdf, 'estado-cuenta-$nombre-${fechaIso(hoy())}.pdf');
     } on Object catch (e) {
       _fallo = mensajeDe(e);
