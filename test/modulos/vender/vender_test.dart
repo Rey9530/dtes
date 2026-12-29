@@ -228,6 +228,24 @@ void main() {
     expect(e.servidor.de(emitir), hasLength(2));
   });
 
+  testWidgets('se vuelve al cobro sin datos del sistema: se recargan ahí mismo', (t) async {
+    await abrir(t);
+    await hastaElCobro(t);
+    e.servidor
+      ..fallar(emitir, const Corte(enviada: true))
+      ..fallar('GET /facturacion/sistema_data', const Corte());
+    await tocar(t, boton('Cobrar'));
+    await tocar(t, find.text('No existe, volver al cobro'));
+    await capturar(t, '05-cobro-sin-datos');
+    expect(find.text('No se pudo cargar: datos del sistema.'), findsOneWidget);
+    expect(find.text('Faltan los datos del sistema'), findsOneWidget);
+    prepararVenta(e);
+    await tocar(t, find.text('Reintentar'));
+    expect(find.text('Faltan los datos del sistema'), findsNothing);
+    await tocar(t, boton('Cobrar'));
+    expect(find.text('Factura creada'), findsOneWidget);
+  });
+
   testWidgets('sin conexión desde el principio: no salió nada y se puede repetir', (t) async {
     await abrir(t);
     await hastaElCobro(t);

@@ -6,6 +6,7 @@ import '../../diseno/diseno.dart' hide Linea;
 import '../../diseno/superficies.dart' as d show Linea;
 import '../../nucleo/formatos.dart';
 import 'datos_venta.dart';
+import 'paso_productos.dart' show AvisoDatos;
 import 'venta.dart';
 
 /// Paso 3: totales y pago.
@@ -106,6 +107,7 @@ class _PasoCobroState extends ConsumerState<PasoCobro> {
     final metodo = _pago.metodo;
     final nombre = _cuenta.datos.metodos.where((m) => m.$1 == metodo).firstOrNull?.$2;
     return [
+      if (_cuenta.datos.fallos.isNotEmpty) AvisoDatos(_cuenta.datos.fallos),
       if (widget.error != null) Aviso(TipoAviso.error, 'No se pudo cobrar', detalle: widget.error),
       _cliente(),
       _Totales(_cuenta),

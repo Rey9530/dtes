@@ -9,6 +9,27 @@ import 'datos_venta.dart';
 import 'selector_productos.dart';
 import 'venta.dart';
 
+/// Datos de la venta que no cargaron, con «Reintentar».
+class AvisoDatos extends ConsumerWidget {
+  const AvisoDatos(this.fallos, {super.key});
+
+  final List<String> fallos;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => Aviso(
+    TipoAviso.error,
+    'No se pudo cargar: ${fallos.join(', ')}.',
+    acciones: [
+      Boton(
+        'Reintentar',
+        tipo: TipoBoton.secundario,
+        icono: 'refresh-line',
+        alTocar: () => ref.invalidate(datosVentaProvider),
+      ),
+    ],
+  );
+}
+
 /// Paso 1: documento y carrito.
 class PasoProductos extends ConsumerWidget {
   const PasoProductos(this.cuenta, {super.key});
@@ -27,21 +48,7 @@ class PasoProductos extends ConsumerWidget {
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
-        if (cuenta.datos.fallos.isNotEmpty) ...[
-          Aviso(
-            TipoAviso.error,
-            'No se pudo cargar: ${cuenta.datos.fallos.join(', ')}.',
-            acciones: [
-              Boton(
-                'Reintentar',
-                tipo: TipoBoton.secundario,
-                icono: 'refresh-line',
-                alTocar: () => ref.invalidate(datosVentaProvider),
-              ),
-            ],
-          ),
-          const SizedBox(height: 14),
-        ],
+        if (cuenta.datos.fallos.isNotEmpty) ...[AvisoDatos(cuenta.datos.fallos), const SizedBox(height: 14)],
         Semantics(
           label: 'Tipo de documento',
           child: GrupoOpciones(

@@ -103,6 +103,8 @@ class _PantallaVenderState extends ConsumerState<PantallaVender> {
         alConfirmarExiste: _nuevaVenta,
         alConfirmarNoExiste: () {
           _control.permitirCobrar();
+          // El número siguiente pudo cambiar, o los datos no cargaron por el corte.
+          ref.invalidate(datosVentaProvider);
           _ir(2);
         },
       );
