@@ -10,6 +10,8 @@ const PERMITIDOS = new Set([
   '89.116.187.83', // firmador
   'reports.helixsys.dev', // PDF
 ]);
+// Para probar un corte con Hacienda: SIN_HACIENDA=1 herramientas/servidor-local.sh
+if (process.env.SIN_HACIENDA) PERMITIDOS.delete('apitest.dtes.mh.gob.sv');
 const CORREO = 'http://127.0.0.1:5599';
 
 const cargar = Module._load;

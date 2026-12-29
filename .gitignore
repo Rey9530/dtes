@@ -43,3 +43,6 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+
+# Usuario de pruebas de la base local
+herramientas/pruebas.env

@@ -28,6 +28,8 @@ flutter test
 CAPTURAS=/tmp/capturas flutter test   # además guarda imágenes para compararlas con docs-app-movil/diseno/vistas
 ```
 
+Las pruebas a mano, con el servidor local y Hacienda de pruebas, están en `../docs-app-movil/10-guia-pruebas.md`.
+
 ## Compilar para Google Play
 
 1. Crear la clave de firma una sola vez y **guardar copia**; sin ella no se puede actualizar la app:
