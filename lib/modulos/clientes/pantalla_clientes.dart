@@ -51,85 +51,73 @@ class _PantallaClientesState extends ConsumerState<PantallaClientes> {
           alTocar: () => context.push('/cliente/nuevo'),
         ),
       ),
-      contenido: RefreshIndicator(
-        color: Colores.enlace,
-        onRefresh: () => ref.refresh(clientesProvider.future).then((_) {}, onError: (_) {}),
-        child: NotificationListener<ScrollNotification>(
-          onNotification: (n) {
-            if (n.metrics.extentAfter < 400 && datos?.falloAlContinuar == null) {
-              ref.read(clientesProvider.notifier).continuar();
-            }
-            return false;
-          },
-          child: CustomScrollView(
-            physics: const AlwaysScrollableScrollPhysics(),
-            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-            slivers: [
-              SliverPadding(
-                padding: const EdgeInsets.fromLTRB(16, 16, 16, 14),
-                sliver: SliverToBoxAdapter(
-                  child: Campo(
-                    'Buscar',
-                    etiquetaOculta: true,
-                    control: _control,
-                    pista: 'Nombre, correo, teléfono…',
-                    icono: 'search-line',
-                    accion: TextInputAction.search,
-                    ayuda: escrito > 0 && escrito < minimoBusqueda
-                        ? 'Escribe al menos $minimoBusqueda caracteres para buscar.'
-                        : null,
-                    alCambiar: _buscar,
-                    alEnviar: (t) => _buscar(t, en: Duration.zero),
-                  ),
+      contenido: ListaDesplazable(
+        alRefrescar: () => ref.refresh(clientesProvider.future),
+        alContinuar: datos?.falloAlContinuar == null ? ref.read(clientesProvider.notifier).continuar : null,
+        slivers: [
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 14),
+            sliver: SliverToBoxAdapter(
+              child: Campo(
+                'Buscar',
+                etiquetaOculta: true,
+                control: _control,
+                pista: 'Nombre, correo, teléfono…',
+                icono: 'search-line',
+                accion: TextInputAction.search,
+                ayuda: escrito > 0 && escrito < minimoBusqueda
+                    ? 'Escribe al menos $minimoBusqueda caracteres para buscar.'
+                    : null,
+                alCambiar: _buscar,
+                alEnviar: (t) => _buscar(t, en: Duration.zero),
+              ),
+            ),
+          ),
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+            sliver: switch (lista) {
+              AsyncError(:final error, isLoading: false) => SliverToBoxAdapter(
+                child: Vacio.error(
+                  'No se pudieron cargar los clientes',
+                  detalle: mensajeDe(error),
+                  alReintentar: () => ref.invalidate(clientesProvider),
                 ),
               ),
-              SliverPadding(
-                padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-                sliver: switch (lista) {
-                  AsyncError(:final error, isLoading: false) => SliverToBoxAdapter(
-                    child: Vacio.error(
-                      'No se pudieron cargar los clientes',
-                      detalle: mensajeDe(error),
-                      alReintentar: () => ref.invalidate(clientesProvider),
-                    ),
-                  ),
-                  _ when datos == null => const SliverToBoxAdapter(child: EsqueletoLista(filas: 8, avatar: true)),
-                  _ when datos.filas.isEmpty => const SliverToBoxAdapter(
-                    child: Vacio(
-                      icono: 'user-search-line',
-                      mensaje: 'No se encontraron clientes',
-                      detalle: 'Prueba con otro nombre, correo o teléfono.',
-                    ),
-                  ),
-                  _ => SliverOpacity(
-                    opacity: lista.isLoading ? 0.5 : 1,
-                    sliver: SliverMainAxisGroup(
-                      slivers: [
-                        SliverPadding(
-                          padding: const EdgeInsets.only(bottom: 8),
-                          sliver: SliverToBoxAdapter(
-                            child: EncabezadoLista(
-                              cuantos(datos.registros, 'cliente', 'clientes'),
-                              'Más recientes primero',
-                            ),
-                          ),
-                        ),
-                        SliverTarjeta(filas: datos.filas.length, constructor: (i) => _Fila(datos.filas[i])),
-                        SliverToBoxAdapter(
-                          child: PieLista(
-                            hayMas: datos.hayMas,
-                            fallo: datos.falloAlContinuar != null,
-                            alReintentar: ref.read(clientesProvider.notifier).continuar,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                },
+              _ when datos == null => const SliverToBoxAdapter(child: EsqueletoLista(filas: 8, avatar: true)),
+              _ when datos.filas.isEmpty => const SliverToBoxAdapter(
+                child: Vacio(
+                  icono: 'user-search-line',
+                  mensaje: 'No se encontraron clientes',
+                  detalle: 'Prueba con otro nombre, correo o teléfono.',
+                ),
               ),
-            ],
+              _ => SliverOpacity(
+                opacity: lista.isLoading ? 0.5 : 1,
+                sliver: SliverMainAxisGroup(
+                  slivers: [
+                    SliverPadding(
+                      padding: const EdgeInsets.only(bottom: 8),
+                      sliver: SliverToBoxAdapter(
+                        child: EncabezadoLista(
+                          cuantos(datos.registros, 'cliente', 'clientes'),
+                          'Más recientes primero',
+                        ),
+                      ),
+                    ),
+                    SliverTarjeta(filas: datos.filas.length, constructor: (i) => _Fila(datos.filas[i])),
+                    SliverToBoxAdapter(
+                      child: PieLista(
+                        hayMas: datos.hayMas,
+                        fallo: datos.falloAlContinuar != null,
+                        alReintentar: ref.read(clientesProvider.notifier).continuar,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            },
           ),
-        ),
+        ],
       ),
     );
   }

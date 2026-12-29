@@ -29,7 +29,7 @@ class _PantallaVenderState extends ConsumerState<PantallaVender> {
   ControlVenta get _control => ref.read(ventaProvider.notifier);
 
   void _ir(int paso) {
-    FocusScope.of(context).unfocus();
+    soltarTeclado();
     setState(() {
       _paso = paso;
       _error = null;
@@ -58,7 +58,7 @@ class _PantallaVenderState extends ConsumerState<PantallaVender> {
   void _salir() => context.canPop() ? context.pop() : context.go('/inicio');
 
   Future<void> _cobrar(Cuenta cuenta) async {
-    FocusScope.of(context).unfocus();
+    soltarTeclado();
     setState(() {
       _cobrando = true;
       _error = null;

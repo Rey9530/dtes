@@ -37,7 +37,9 @@ class ControlBusqueda extends Notifier<String> {
   }
 }
 
-final clientesProvider = AsyncNotifierProvider.autoDispose<ControlClientes, Paginas<FilaCliente, void>>(ControlClientes.new);
+final clientesProvider = AsyncNotifierProvider.autoDispose<ControlClientes, Paginas<FilaCliente, void>>(
+  ControlClientes.new,
+);
 
 class ControlClientes extends ControlPaginas<FilaCliente, void> {
   @override
@@ -199,10 +201,8 @@ final catalogosClienteProvider = FutureProvider<CatalogosCliente>((ref) async {
 });
 
 final municipiosProvider = FutureProvider.autoDispose.family<List<(int, String)>, int>(
-  (ref, departamento) async => _pares(
-    await ref.read(apiProvider).get('/facturacion/factura/obtener_municipios/$departamento'),
-    'id_municipio',
-  ),
+  (ref, departamento) async =>
+      _pares(await ref.read(apiProvider).get('/facturacion/factura/obtener_municipios/$departamento'), 'id_municipio'),
 );
 
 final servicioClientesProvider = Provider<ServicioClientes>((ref) => ServicioClientes(ref.read(apiProvider)));
@@ -214,9 +214,7 @@ class ServicioClientes {
 
   /// Crea si [id] es `null`. Devuelve el cliente guardado.
   Future<Map<String, dynamic>> guardar(int? id, Map<String, dynamic> datos) async =>
-      ((id == null
-                  ? await _api.post('/facturacion/cliente', datos)
-                  : await _api.put('/facturacion/cliente/$id', datos))
+      ((id == null ? await _api.post('/facturacion/cliente', datos) : await _api.put('/facturacion/cliente/$id', datos))
               as Map)
           .cast();
 

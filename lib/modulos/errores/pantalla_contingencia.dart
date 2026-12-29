@@ -66,7 +66,7 @@ class _PantallaContingenciaState extends ConsumerState<PantallaContingencia> {
   }
 
   void _continuar() {
-    FocusScope.of(context).unfocus();
+    soltarTeclado();
     final completo = switch (_paso) {
       _Paso.periodo => _inicio != null && _fin != null,
       _Paso.motivo => _tipo != null && _motivo.text.trim().isNotEmpty,
@@ -119,13 +119,13 @@ class _PantallaContingenciaState extends ConsumerState<PantallaContingencia> {
   }
 
   Future<void> _elegirFecha(DateTime? actual, ValueChanged<DateTime> usar) async {
-    FocusScope.of(context).unfocus();
+    soltarTeclado();
     final f = await elegirFecha(context, actual ?? hoy());
     if (f != null && mounted) setState(() => usar(f));
   }
 
   Future<void> _elegirHora(TimeOfDay? actual, ValueChanged<TimeOfDay> usar) async {
-    FocusScope.of(context).unfocus();
+    soltarTeclado();
     final h = await elegirHora(context, actual ?? TimeOfDay.fromDateTime(ahora()));
     if (h != null && mounted) setState(() => usar(h));
   }
@@ -286,7 +286,7 @@ class _PantallaContingenciaState extends ConsumerState<PantallaContingencia> {
       pista: 'Seleccione',
       error: _validado && _tipo == null ? 'Seleccione el tipo de contingencia.' : null,
       alTocar: () async {
-        FocusScope.of(context).unfocus();
+        soltarTeclado();
         final motivos = ref.read(erroresProvider).value?.motivos ?? const [];
         final id = await elegirOpcion(context, nombre: 'Tipo', opciones: motivos, actual: _tipo?.$1);
         if (id != null && mounted) setState(() => _tipo = motivos.firstWhere((m) => m.$1 == id));

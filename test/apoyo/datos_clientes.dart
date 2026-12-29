@@ -40,7 +40,9 @@ Map<String, dynamic> _documento(int id, String tipo, String numero, double total
   'id_factura': id, 'numero_factura': numero, 'total': total, 'fecha_creacion': '2026-12-${dia}T15:30:00.000Z', //
   'estado': estado == 'ANULADA' ? 'ANULADA' : 'ACTIVO', 'estado_pago': estado == 'ANULADA' ? 'PENDIENTE' : estado,
   'fecha_de_pago': '2027-01-10T15:30:00.000Z', 'cliente': 'Distribuidora El Roble',
-  'Bloque': {'Tipo': {'nombre': tipo}},
+  'Bloque': {
+    'Tipo': {'nombre': tipo},
+  },
 };
 
 final historial = [

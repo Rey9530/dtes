@@ -6,22 +6,28 @@ import 'icono.dart';
 import 'superficies.dart';
 import 'textos.dart';
 
+/// Cierra el teclado y olvida el campo activo. Con `FocusScope.unfocus`, al cerrar una hoja el campo
+/// recuperaba el foco y el teclado volvía a tapar la pantalla.
+void soltarTeclado() => FocusManager.instance.primaryFocus?.unfocus();
+
 /// Abre una hoja inferior. El contenido se desplaza si no cabe y sube con el teclado.
-Future<T?> mostrarHoja<T>(BuildContext context, {required WidgetBuilder contenido, bool cerrable = true}) =>
-    showModalBottomSheet<T>(
-      context: context,
-      isScrollControlled: true,
-      useRootNavigator: true,
-      useSafeArea: true,
-      isDismissible: cerrable,
-      enableDrag: cerrable,
-      backgroundColor: Colores.tarjeta,
-      barrierColor: Colores.velo,
-      barrierLabel: 'Cerrar',
-      elevation: 0,
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
-      builder: contenido,
-    );
+Future<T?> mostrarHoja<T>(BuildContext context, {required WidgetBuilder contenido, bool cerrable = true}) {
+  soltarTeclado();
+  return showModalBottomSheet<T>(
+    context: context,
+    isScrollControlled: true,
+    useRootNavigator: true,
+    useSafeArea: true,
+    isDismissible: cerrable,
+    enableDrag: cerrable,
+    backgroundColor: Colores.tarjeta,
+    barrierColor: Colores.velo,
+    barrierLabel: 'Cerrar',
+    elevation: 0,
+    shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
+    builder: contenido,
+  );
+}
 
 /// Contenido de una hoja: asa, título, botón de cerrar, bloques y acciones.
 class Hoja extends StatelessWidget {
@@ -85,6 +91,7 @@ Future<T?> elegirOpcion<T>(
   required String nombre,
   required List<(T, String)> opciones,
   T? actual,
+  String Function(T)? icono,
 }) => mostrarHoja<T>(
   context,
   contenido: (context) => Hoja(
@@ -106,6 +113,7 @@ Future<T?> elegirOpcion<T>(
                     child: Row(
                       spacing: 12,
                       children: [
+                        if (icono != null) Icono(icono(valor), tamano: 22, color: Colores.texto2),
                         Expanded(
                           child: Text(
                             rotulo,

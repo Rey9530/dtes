@@ -23,6 +23,7 @@ class PasoCobro extends ConsumerStatefulWidget {
 }
 
 class _PasoCobroState extends ConsumerState<PasoCobro> {
+  final _desplazamiento = ScrollController();
   late final _notas = TextEditingController(text: widget.cuenta.venta.notas);
 
   Cuenta get _cuenta => widget.cuenta;
@@ -31,7 +32,15 @@ class _PasoCobroState extends ConsumerState<PasoCobro> {
   void _cambiar(Pago p) => ref.read(ventaProvider.notifier).cambiarPago(p);
 
   @override
+  void didUpdateWidget(PasoCobro anterior) {
+    super.didUpdateWidget(anterior);
+    // El aviso del fallo está arriba y «Cobrar», abajo.
+    if (widget.error != null && anterior.error == null) _desplazamiento.jumpTo(0);
+  }
+
+  @override
   void dispose() {
+    _desplazamiento.dispose();
     _notas.dispose();
     super.dispose();
   }
@@ -81,6 +90,7 @@ class _PasoCobroState extends ConsumerState<PasoCobro> {
 
   @override
   Widget build(BuildContext context) => ListView(
+    controller: _desplazamiento,
     keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
     padding: const EdgeInsets.all(16),
     children: [
@@ -265,16 +275,6 @@ class _HojaMetodo extends StatelessWidget {
 
   final Cuenta cuenta;
 
-  static const _iconos = {
-    MetodoPago.efectivo: 'money-dollar-circle-line',
-    MetodoPago.tarjeta: 'bank-card-line',
-    MetodoPago.cheque: 'file-list-3-line',
-    MetodoPago.transferencia: 'bank-line',
-    MetodoPago.mixto: 'shuffle-line',
-    MetodoPago.credito: 'time-line',
-    MetodoPago.puntos: 'coupon-3-line',
-  };
-
   @override
   Widget build(BuildContext context) => Hoja(
     'Método de pago',
@@ -304,7 +304,7 @@ class _HojaMetodo extends StatelessWidget {
           child: Row(
             spacing: 14,
             children: [
-              Icono(_iconos[id] ?? 'wallet-3-line', tamano: 22, color: Colores.texto2),
+              Icono(MetodoPago.icono(id), tamano: 22, color: Colores.texto2),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,

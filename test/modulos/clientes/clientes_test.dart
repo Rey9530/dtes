@@ -46,9 +46,8 @@ void main() {
     });
 
     testWidgets('pide la página siguiente al bajar', (t) async {
-      Map<String, dynamic> pagina(int desde) => listaClientes([
-        for (var i = 0; i < 20; i++) filaCliente(desde - i, 'Cliente ${desde - i}'),
-      ], total: 40);
+      Map<String, dynamic> pagina(int desde) =>
+          listaClientes([for (var i = 0; i < 20; i++) filaCliente(desde - i, 'Cliente ${desde - i}')], total: 40);
       e.servidor.respuestas[listar] = (p) => pagina(p.consulta['pagina'] == 1 ? 100 : 80);
       await abrir(t);
       await t.drag(find.byType(CustomScrollView).hitTestable(), const Offset(0, -1500));
@@ -186,7 +185,12 @@ void main() {
       expect(e.servidor.de(listar), hasLength(2), reason: 'la lista se actualiza');
       final cuerpo = e.servidor.de(crear).single.cuerpo as Map;
       const esperado = {
-        'nombre': 'Hotel Brisas', 'id_tipo_documento': 2, 'dui': '00000000-0', 'id_actividad_economica': 6, //
+        'nombre': 'Hotel Brisas',
+        'razon_social': null,
+        'nota': '',
+        'id_tipo_documento': 2,
+        'dui': '00000000-0',
+        'id_actividad_economica': 6, //
         'retencion_1': 1, 'id_pais': 57, 'id_distrito': 220, 'id_municipio': 22, 'credito': 1, 'dias_credito': 20,
       };
       expect({for (final c in esperado.keys) c: cuerpo[c]}, esperado);

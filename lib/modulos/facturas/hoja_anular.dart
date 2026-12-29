@@ -38,7 +38,7 @@ class _HojaAnularState extends ConsumerState<HojaAnular> {
       _errorMotivo = motivo.isEmpty ? 'Ingrese el motivo de la anulación.' : null;
     });
     if (_errorTipo != null || _errorMotivo != null) return;
-    FocusScope.of(context).unfocus();
+    soltarTeclado();
     setState(() {
       _ocupada = true;
       _fallo = null;

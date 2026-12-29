@@ -14,6 +14,7 @@ class CampoNumero extends StatefulWidget {
     this.pista,
     this.icono,
     this.error,
+    this.ayuda,
     this.bloqueado = false,
   });
 
@@ -28,6 +29,7 @@ class CampoNumero extends StatefulWidget {
   final String? pista;
   final String? icono;
   final String? error;
+  final String? ayuda;
   final bool bloqueado;
 
   @override
@@ -77,6 +79,7 @@ class _CampoNumeroState extends State<CampoNumero> {
     pista: widget.pista,
     icono: widget.icono,
     error: widget.error,
+    ayuda: widget.ayuda,
     bloqueado: widget.bloqueado,
     teclado: TextInputType.numberWithOptions(decimal: widget.decimales > 0),
     formatos: [

@@ -119,3 +119,31 @@ class BotonIcono extends StatelessWidget {
     icon: Icono(icono, tamano: tamano, color: alTocar == null ? Colores.bordeCampo : color),
   );
 }
+
+/// Botón cuadrado de filtros, junto a un buscador.
+class BotonFiltros extends StatelessWidget {
+  const BotonFiltros({super.key, required this.alTocar});
+
+  final VoidCallback alTocar;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    button: true,
+    label: 'Filtros',
+    child: Material(
+      color: Colores.tarjeta,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(9),
+        side: const BorderSide(color: Colores.bordeCampo),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: alTocar,
+        child: const SizedBox.square(
+          dimension: 52,
+          child: Center(child: Icono('equalizer-line', color: Colores.texto)),
+        ),
+      ),
+    ),
+  );
+}

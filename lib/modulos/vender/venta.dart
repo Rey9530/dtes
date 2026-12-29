@@ -12,6 +12,17 @@ abstract final class MetodoPago {
   static const mixto = 5;
   static const credito = 6;
   static const puntos = 7;
+
+  static String icono(int id) => switch (id) {
+    efectivo => 'money-dollar-circle-line',
+    tarjeta => 'bank-card-line',
+    cheque => 'file-list-3-line',
+    transferencia => 'bank-line',
+    mixto => 'shuffle-line',
+    credito => 'time-line',
+    puntos => 'coupon-3-line',
+    _ => 'wallet-3-line',
+  };
 }
 
 class Producto {

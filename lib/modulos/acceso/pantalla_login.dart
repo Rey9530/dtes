@@ -54,7 +54,7 @@ class _PantallaLoginState extends ConsumerState<PantallaLogin> {
     });
     if (_ocupado || _errorCorreo != null || _errorClave != null) return;
 
-    FocusScope.of(context).unfocus();
+    soltarTeclado();
     setState(() => _ocupado = true);
     try {
       await ref.read(sesionProvider.notifier).entrar(correo, _clave.text);

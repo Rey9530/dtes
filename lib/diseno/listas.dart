@@ -65,3 +65,31 @@ class PieLista extends StatelessWidget {
     );
   }
 }
+
+/// Lista que se actualiza al tirar hacia abajo y pide más filas al acercarse al final.
+class ListaDesplazable extends StatelessWidget {
+  const ListaDesplazable({super.key, required this.alRefrescar, required this.alContinuar, required this.slivers});
+
+  final Future<void> Function() alRefrescar;
+
+  /// `null` si la última petición falló: se reintenta desde el pie.
+  final VoidCallback? alContinuar;
+  final List<Widget> slivers;
+
+  @override
+  Widget build(BuildContext context) => RefreshIndicator(
+    color: Colores.enlace,
+    onRefresh: () => alRefrescar().then((_) {}, onError: (_) {}),
+    child: NotificationListener<ScrollNotification>(
+      onNotification: (n) {
+        if (n.metrics.extentAfter < 400) alContinuar?.call();
+        return false;
+      },
+      child: CustomScrollView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+        slivers: slivers,
+      ),
+    ),
+  );
+}

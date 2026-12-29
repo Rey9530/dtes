@@ -11,6 +11,10 @@ import 'modulos/clientes/formulario_cliente.dart';
 import 'modulos/clientes/pantalla_cliente.dart';
 import 'modulos/clientes/pantalla_clientes.dart';
 import 'modulos/clientes/pantalla_editar_cliente.dart';
+import 'modulos/cobros/datos_cobros.dart' show CuentaPorCobrar;
+import 'modulos/cobros/pantalla_cuenta.dart';
+import 'modulos/cobros/pantalla_pago.dart';
+import 'modulos/cobros/pantalla_por_cobrar.dart';
 import 'modulos/errores/pantalla_contingencia.dart';
 import 'modulos/errores/pantalla_error.dart';
 import 'modulos/facturas/pantalla_factura.dart';
@@ -62,7 +66,7 @@ final rutasProvider = Provider<GoRouter>((ref) {
             ('/inicio', PantallaInicio()),
             ('/facturas', PantallaFacturas()),
             ('/clientes', PantallaClientes()),
-            ('/por-cobrar', Pantalla(superior: BarraSuperior('Por cobrar'))),
+            ('/por-cobrar', PantallaPorCobrar()),
           ])
             StatefulShellBranch(
               routes: [GoRoute(path: ruta, builder: (_, _) => pantalla)],
@@ -75,7 +79,10 @@ final rutasProvider = Provider<GoRouter>((ref) {
         path: '/cliente/:id',
         builder: (_, estado) => PantallaCliente(_id(estado)),
         routes: [
-          GoRoute(path: 'editar', builder: (_, estado) => PantallaEditarCliente(id: _id(estado))),
+          GoRoute(
+            path: 'editar',
+            builder: (_, estado) => PantallaEditarCliente(id: _id(estado)),
+          ),
         ],
       ),
       // Fuera de la ficha: se abre desde una venta y al guardar vuelve a ella.
@@ -83,12 +90,13 @@ final rutasProvider = Provider<GoRouter>((ref) {
         path: '/cliente/:id/credito',
         builder: (_, estado) => PantallaEditarCliente(id: _id(estado), inicio: PasoCliente.credito),
       ),
+      GoRoute(path: '/cuenta', builder: (_, estado) => PantallaCuenta(estado.extra! as CuentaPorCobrar)),
+      GoRoute(path: '/cuenta/pago', builder: (_, estado) => PantallaPago(estado.extra! as CuentaPorCobrar)),
       GoRoute(path: '/error/:id', builder: (_, estado) => PantallaError(_id(estado))),
       GoRoute(path: '/contingencia', builder: (_, _) => const PantallaContingencia()),
       GoRoute(
         path: '/factura/:id',
-        builder: (_, estado) =>
-            PantallaFactura(_id(estado), encabezado: estado.extra as (String, String)?),
+        builder: (_, estado) => PantallaFactura(_id(estado), encabezado: estado.extra as (String, String)?),
       ),
     ],
   );

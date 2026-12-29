@@ -56,13 +56,13 @@ class _PantallaEditarClienteState extends ConsumerState<PantallaEditarCliente> {
   }
 
   void _continuar() {
-    FocusScope.of(context).unfocus();
+    soltarTeclado();
     if (!_formulario!.esValido(_paso)) return setState(() => _validado = true);
     _ir(PasoCliente.values[_paso.index + 1]);
   }
 
   Future<void> _guardar() async {
-    FocusScope.of(context).unfocus();
+    soltarTeclado();
     final f = _formulario!;
     if (f.primerPasoInvalido case final paso?) {
       return setState(() {
@@ -235,7 +235,7 @@ class _PantallaEditarClienteState extends ConsumerState<PantallaEditarCliente> {
       alTocar: switch (catalogos.value) {
         _ when _guardando => null,
         final c? => () async {
-          FocusScope.of(context).unfocus();
+          soltarTeclado();
           await alTocar(c);
           if (mounted) setState(() {});
         },
@@ -374,7 +374,7 @@ class _PantallaEditarClienteState extends ConsumerState<PantallaEditarCliente> {
   }
 
   Future<void> _elegirMunicipio(FormularioCliente f, List<(int, String)> municipios) async {
-    FocusScope.of(context).unfocus();
+    soltarTeclado();
     final id = await elegirOpcion(context, nombre: 'Municipio', opciones: municipios, actual: f.idMunicipio);
     if (id == null || !mounted) return;
     final distritos = ref.read(catalogosClienteProvider).value?.distritos ?? const [];

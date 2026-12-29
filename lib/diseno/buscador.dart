@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../nucleo/formatos.dart';
 import 'avisos.dart';
 import 'campo.dart';
+import 'hoja.dart';
 import 'listas.dart';
 import 'pantalla.dart';
 import 'textos.dart';
@@ -16,12 +17,15 @@ Future<T?> elegirBuscando<T>(
   required String nombre,
   required String pista,
   required List<OpcionBusqueda<T>> opciones,
-}) => Navigator.of(context, rootNavigator: true).push<T>(
-  MaterialPageRoute(
-    fullscreenDialog: true,
-    builder: (_) => _Buscador(nombre: nombre, pista: pista, opciones: opciones),
-  ),
-);
+}) {
+  soltarTeclado();
+  return Navigator.of(context, rootNavigator: true).push<T>(
+    MaterialPageRoute(
+      fullscreenDialog: true,
+      builder: (_) => _Buscador(nombre: nombre, pista: pista, opciones: opciones),
+    ),
+  );
+}
 
 class _Buscador<T> extends StatefulWidget {
   const _Buscador({required this.nombre, required this.pista, required this.opciones});
@@ -75,10 +79,7 @@ class _BuscadorState<T> extends State<_Buscador<T>> {
                     slivers: [
                       SliverPadding(
                         padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-                        sliver: SliverTarjeta(
-                          filas: halladas.length,
-                          constructor: (i) => _fila(context, halladas[i]),
-                        ),
+                        sliver: SliverTarjeta(filas: halladas.length, constructor: (i) => _fila(context, halladas[i])),
                       ),
                     ],
                   ),

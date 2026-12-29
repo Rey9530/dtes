@@ -72,8 +72,7 @@ class _PantallaClienteState extends ConsumerState<PantallaCliente> {
         else if (c == null)
           const _Cargando()
         else ...[
-          if (_fallo != null)
-            Aviso(TipoAviso.error, 'No se pudo generar el estado de cuenta.', detalle: _fallo),
+          if (_fallo != null) Aviso(TipoAviso.error, 'No se pudo generar el estado de cuenta.', detalle: _fallo),
           _Ficha(c),
           if (documentos.hasError && !documentos.isLoading)
             Vacio.error(
@@ -169,12 +168,7 @@ class _Ficha extends ConsumerWidget {
     final c = cliente;
     final actividades = ref.watch(catalogosClienteProvider).value?.actividades ?? const [];
     final actividad = actividades.where((a) => a.$1 == c.idActividad).firstOrNull?.$2 ?? aTexto(c.json['giro']);
-    final datos = [
-      actividad,
-      c.direccion,
-      c.correo,
-      c.telefono,
-    ].where((t) => t.isNotEmpty).toList();
+    final datos = [actividad, c.direccion, c.correo, c.telefono].where((t) => t.isNotEmpty).toList();
     return Tarjeta.columna(
       separacion: 12,
       children: [
@@ -219,10 +213,7 @@ class _FilaDocumento extends StatelessWidget {
     final pendiente = !d.anulada && !d.pagado;
     final cuando = [
       if (d.fecha != null) fecha(d.fecha!),
-      if (pendiente && d.vence != null)
-        'Vence ${fecha(d.vence!)}'
-      else if (d.fecha != null)
-        hora(d.fecha!),
+      if (pendiente && d.vence != null) 'Vence ${fecha(d.vence!)}' else if (d.fecha != null) hora(d.fecha!),
     ].join(' · ');
     return Semantics(
       button: true,

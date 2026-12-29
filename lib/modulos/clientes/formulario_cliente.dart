@@ -136,6 +136,8 @@ class FormularioCliente {
     ];
     return {
       for (final MapEntry(:key, :value) in _campos.entries) key: value.text.trim(),
+      // Hacienda rechaza el documento si el nombre comercial va vacío; `null` sí lo admite.
+      if (nombreComercial.text.trim().isEmpty) 'razon_social': null,
       // La app no los edita: se devuelven como estaban para que el servidor no los borre.
       'giro': aTexto(original?.json['giro']),
       'nit': aTexto(original?.json['nit']),

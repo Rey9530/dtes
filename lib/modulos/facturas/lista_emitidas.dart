@@ -40,7 +40,7 @@ class _ListaEmitidasState extends ConsumerState<ListaEmitidas> {
   }
 
   Future<void> _filtrar() async {
-    FocusScope.of(context).unfocus();
+    soltarTeclado();
     final nuevo = await mostrarHoja<FiltroFacturas>(
       context,
       contenido: (_) => HojaFiltros(ref.read(filtroFacturasProvider)),
@@ -55,102 +55,90 @@ class _ListaEmitidasState extends ConsumerState<ListaEmitidas> {
     final datos = lista.value;
     final fallo = lista.hasError && !lista.isLoading;
 
-    return RefreshIndicator(
-      color: Colores.enlace,
-      onRefresh: () => ref.refresh(facturasProvider.future).then((_) {}, onError: (_) {}),
-      child: NotificationListener<ScrollNotification>(
-        onNotification: (n) {
-          if (n.metrics.extentAfter < 400 && datos?.falloAlContinuar == null) {
-            ref.read(facturasProvider.notifier).continuar();
-          }
-          return false;
-        },
-        child: CustomScrollView(
-          physics: const AlwaysScrollableScrollPhysics(),
-          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-          slivers: [
-            SliverPadding(
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 14),
-              sliver: SliverToBoxAdapter(
-                child: Row(
-                  spacing: 8,
-                  children: [
-                    Expanded(
-                      child: Campo(
-                        'Buscar',
-                        etiquetaOculta: true,
-                        control: _busqueda,
-                        pista: 'Cliente o número de factura…',
-                        icono: 'search-line',
-                        accion: TextInputAction.search,
-                        alCambiar: _buscar,
-                        alEnviar: (t) => _buscar(t, en: Duration.zero),
-                      ),
-                    ),
-                    _BotonFiltros(alTocar: _filtrar),
-                  ],
-                ),
-              ),
-            ),
-            if (fallo)
-              SliverToBoxAdapter(
-                child: Vacio.error(
-                  'Error al cargar facturas',
-                  detalle: mensajeDe(lista.error!),
-                  alReintentar: () => ref.invalidate(facturasProvider),
-                ),
-              )
-            else if (datos == null)
-              const SliverPadding(
-                padding: EdgeInsets.symmetric(horizontal: 16),
-                sliver: SliverToBoxAdapter(
-                  child: Column(spacing: 14, children: [_CargandoResumen(), EsqueletoLista(filas: 7)]),
-                ),
-              )
-            else if (datos.filas.isEmpty)
-              const SliverToBoxAdapter(
-                child: Vacio(
-                  icono: 'file-search-line',
-                  mensaje: 'No se encontraron facturas',
-                  detalle: 'Intenta ajustar los filtros o seleccionar otro rango de fechas',
-                ),
-              )
-            else
-              SliverOpacity(
-                opacity: lista.isLoading ? 0.5 : 1,
-                sliver: SliverPadding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  sliver: SliverMainAxisGroup(
-                    slivers: [
-                      SliverToBoxAdapter(child: _Resumen(datos.resumen)),
-                      SliverPadding(
-                        padding: const EdgeInsets.only(top: 14, bottom: 8),
-                        sliver: SliverToBoxAdapter(
-                          child: EncabezadoLista(
-                            _rango(filtro),
-                            '1 a ${datos.filas.length} de ${cuantos(datos.registros, 'registro', 'registros')}',
-                          ),
-                        ),
-                      ),
-                      SliverTarjeta(
-                        filas: datos.filas.length,
-                        constructor: (i) => FilaDocumento(datos.filas[i], conFecha: filtro.desde != filtro.hasta),
-                      ),
-                      SliverToBoxAdapter(
-                        child: PieLista(
-                          hayMas: datos.hayMas,
-                          fallo: datos.falloAlContinuar != null,
-                          alReintentar: ref.read(facturasProvider.notifier).continuar,
-                        ),
-                      ),
-                      const SliverToBoxAdapter(child: SizedBox(height: 16)),
-                    ],
+    return ListaDesplazable(
+      alRefrescar: () => ref.refresh(facturasProvider.future),
+      alContinuar: datos?.falloAlContinuar == null ? ref.read(facturasProvider.notifier).continuar : null,
+      slivers: [
+        SliverPadding(
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 14),
+          sliver: SliverToBoxAdapter(
+            child: Row(
+              spacing: 8,
+              children: [
+                Expanded(
+                  child: Campo(
+                    'Buscar',
+                    etiquetaOculta: true,
+                    control: _busqueda,
+                    pista: 'Cliente o número de factura…',
+                    icono: 'search-line',
+                    accion: TextInputAction.search,
+                    alCambiar: _buscar,
+                    alEnviar: (t) => _buscar(t, en: Duration.zero),
                   ),
                 ),
-              ),
-          ],
+                BotonFiltros(alTocar: _filtrar),
+              ],
+            ),
+          ),
         ),
-      ),
+        if (fallo)
+          SliverToBoxAdapter(
+            child: Vacio.error(
+              'Error al cargar facturas',
+              detalle: mensajeDe(lista.error!),
+              alReintentar: () => ref.invalidate(facturasProvider),
+            ),
+          )
+        else if (datos == null)
+          const SliverPadding(
+            padding: EdgeInsets.symmetric(horizontal: 16),
+            sliver: SliverToBoxAdapter(
+              child: Column(spacing: 14, children: [_CargandoResumen(), EsqueletoLista(filas: 7)]),
+            ),
+          )
+        else if (datos.filas.isEmpty)
+          const SliverToBoxAdapter(
+            child: Vacio(
+              icono: 'file-search-line',
+              mensaje: 'No se encontraron facturas',
+              detalle: 'Intenta ajustar los filtros o seleccionar otro rango de fechas',
+            ),
+          )
+        else
+          SliverOpacity(
+            opacity: lista.isLoading ? 0.5 : 1,
+            sliver: SliverPadding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              sliver: SliverMainAxisGroup(
+                slivers: [
+                  SliverToBoxAdapter(child: _Resumen(datos.resumen)),
+                  SliverPadding(
+                    padding: const EdgeInsets.only(top: 14, bottom: 8),
+                    sliver: SliverToBoxAdapter(
+                      child: EncabezadoLista(
+                        _rango(filtro),
+                        '1 a ${datos.filas.length} de ${cuantos(datos.registros, 'registro', 'registros')}',
+                      ),
+                    ),
+                  ),
+                  SliverTarjeta(
+                    filas: datos.filas.length,
+                    constructor: (i) => FilaDocumento(datos.filas[i], conFecha: filtro.desde != filtro.hasta),
+                  ),
+                  SliverToBoxAdapter(
+                    child: PieLista(
+                      hayMas: datos.hayMas,
+                      fallo: datos.falloAlContinuar != null,
+                      alReintentar: ref.read(facturasProvider.notifier).continuar,
+                    ),
+                  ),
+                  const SliverToBoxAdapter(child: SizedBox(height: 16)),
+                ],
+              ),
+            ),
+          ),
+      ],
     );
   }
 
@@ -159,33 +147,6 @@ class _ListaEmitidasState extends ConsumerState<ListaEmitidas> {
     if (f.desde == f.hasta) return fechaLarga(f.desde);
     return '${fechaLarga(f.desde)} – ${fechaLarga(f.hasta)}';
   }
-}
-
-class _BotonFiltros extends StatelessWidget {
-  const _BotonFiltros({required this.alTocar});
-
-  final VoidCallback alTocar;
-
-  @override
-  Widget build(BuildContext context) => Semantics(
-    button: true,
-    label: 'Filtros',
-    child: Material(
-      color: Colores.tarjeta,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(9),
-        side: const BorderSide(color: Colores.bordeCampo),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: alTocar,
-        child: const SizedBox.square(
-          dimension: 52,
-          child: Center(child: Icono('equalizer-line', color: Colores.texto)),
-        ),
-      ),
-    ),
-  );
 }
 
 /// Fila de un documento.
@@ -264,7 +225,10 @@ class _Resumen extends StatelessWidget {
                   spacing: 10,
                   crossAxisAlignment: WrapCrossAlignment.end,
                   children: [
-                    Text(dinero(total), style: importe(26)),
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(dinero(total), style: importe(26)),
+                    ),
                     Text(cuantos(r.total.cantidad, 'factura', 'facturas'), style: apagado(14)),
                   ],
                 ),

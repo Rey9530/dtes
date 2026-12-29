@@ -1,13 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import 'avisos.dart';
 import 'boton.dart';
 import 'colores.dart';
 import 'icono.dart';
 import 'textos.dart';
 
 /// Estructura común: barra superior, contenido con desplazamiento y barra de acción fija.
-class Pantalla extends StatelessWidget {
+///
+/// Si aparece un [Aviso] como primer bloque, sube hasta él para que se vea.
+class Pantalla extends StatefulWidget {
   const Pantalla({
     super.key,
     this.superior,
@@ -19,7 +22,6 @@ class Pantalla extends StatelessWidget {
     this.fondo = Colores.fondo,
     this.barraOscura = false,
     this.alRefrescar,
-    this.desplazamiento,
   });
 
   final Widget? superior;
@@ -39,33 +41,64 @@ class Pantalla extends StatelessWidget {
   /// Iconos claros en la barra de estado del teléfono.
   final bool barraOscura;
   final Future<void> Function()? alRefrescar;
-  final ScrollController? desplazamiento;
+
+  @override
+  State<Pantalla> createState() => _PantallaState();
+}
+
+class _PantallaState extends State<Pantalla> {
+  final _desplazamiento = ScrollController();
+
+  static Aviso? _aviso(Pantalla p) => p.children.firstOrNull is Aviso ? p.children.first as Aviso : null;
+
+  @override
+  void didUpdateWidget(Pantalla anterior) {
+    super.didUpdateWidget(anterior);
+    final aviso = _aviso(widget);
+    if (aviso == null || aviso.mensaje == _aviso(anterior)?.mensaje || !_desplazamiento.hasClients) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (_desplazamiento.hasClients) _desplazamiento.jumpTo(0);
+    });
+  }
+
+  @override
+  void dispose() {
+    _desplazamiento.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
-    Widget cuerpo = contenido ?? (alFondo == null ? _lista() : _listaConFondo());
-    if (alRefrescar != null) {
-      cuerpo = RefreshIndicator(color: Colores.enlace, onRefresh: alRefrescar!, child: cuerpo);
+    final w = widget;
+    Widget cuerpo = w.contenido ?? (w.alFondo == null ? _lista() : _listaConFondo());
+    if (w.alRefrescar != null) {
+      cuerpo = RefreshIndicator(color: Colores.enlace, onRefresh: w.alRefrescar!, child: cuerpo);
     }
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: (barraOscura ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark).copyWith(
+      value: (w.barraOscura ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark).copyWith(
         statusBarColor: Colors.transparent,
       ),
       child: Scaffold(
-        backgroundColor: fondo,
+        backgroundColor: w.fondo,
+        // Aquí, y no dentro del cuerpo, para que los avisos breves salgan por encima.
+        bottomNavigationBar: w.inferior == null
+            ? null
+            : Padding(
+                padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+                child: w.inferior,
+              ),
         body: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            ?superior,
+            ?w.superior,
             Expanded(
               child: MediaQuery.removePadding(
                 context: context,
-                removeTop: superior != null,
-                removeBottom: inferior != null,
+                removeTop: w.superior != null,
+                removeBottom: w.inferior != null,
                 child: cuerpo,
               ),
             ),
-            ?inferior,
           ],
         ),
       ),
@@ -73,32 +106,32 @@ class Pantalla extends StatelessWidget {
   }
 
   Widget _lista() => ListView.separated(
-    controller: desplazamiento,
+    controller: _desplazamiento,
     physics: const AlwaysScrollableScrollPhysics(),
     keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
     padding: const EdgeInsets.all(16),
-    itemCount: children.length,
-    separatorBuilder: (_, _) => SizedBox(height: separacion),
-    itemBuilder: (_, i) => children[i],
+    itemCount: widget.children.length,
+    separatorBuilder: (_, _) => SizedBox(height: widget.separacion),
+    itemBuilder: (_, i) => widget.children[i],
   );
 
   Widget _listaConFondo() => CustomScrollView(
-    controller: desplazamiento,
+    controller: _desplazamiento,
     physics: const AlwaysScrollableScrollPhysics(),
     slivers: [
       SliverPadding(
         padding: const EdgeInsets.all(16),
         sliver: SliverList.separated(
-          itemCount: children.length,
-          separatorBuilder: (_, _) => SizedBox(height: separacion),
-          itemBuilder: (_, i) => children[i],
+          itemCount: widget.children.length,
+          separatorBuilder: (_, _) => SizedBox(height: widget.separacion),
+          itemBuilder: (_, i) => widget.children[i],
         ),
       ),
       SliverFillRemaining(
         hasScrollBody: false,
         child: Padding(
           padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-          child: Align(alignment: Alignment.bottomCenter, child: alFondo),
+          child: Align(alignment: Alignment.bottomCenter, child: widget.alFondo),
         ),
       ),
     ],

@@ -70,7 +70,7 @@ class _PantallaRecuperarState extends ConsumerState<PantallaRecuperar> {
   /// Ejecuta una petición; mientras dura, los botones quedan desactivados.
   Future<bool> _intentar(Future<void> Function() accion, {void Function(ErrorApi)? alFallar}) async {
     if (_ocupado) return false;
-    FocusScope.of(context).unfocus();
+    soltarTeclado();
     setState(() {
       _ocupado = true;
       _error = null;
