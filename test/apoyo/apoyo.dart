@@ -104,6 +104,14 @@ class ArchivosFalsos implements Archivos {
 
   @override
   Future<void> limpiar() async => acciones.add('limpiar');
+
+  Uint8List? logo;
+
+  @override
+  Future<Uint8List?> leerLogo() async => logo;
+
+  @override
+  Future<void> guardarLogo(Uint8List? bytes) async => logo = bytes;
 }
 
 const usuarioPrueba = {
@@ -218,6 +226,28 @@ Finder campo(String etiqueta) => find.descendant(
 );
 
 final _claveCaptura = GlobalKey();
+
+/// Un logo de prueba en PNG, de ese tamaño.
+Future<Uint8List> logoPrueba(WidgetTester tester, int ancho, int alto) async {
+  final bytes = await tester.runAsync(() async {
+    final grabadora = ui.PictureRecorder();
+    final area = Rect.fromLTWH(0, 0, ancho.toDouble(), alto.toDouble());
+    Canvas(grabadora)
+      ..drawRect(area, Paint()..color = const Color(0xFF7A1F3D))
+      ..drawOval(area.deflate(alto / 6), Paint()..color = const Color(0xFFF7B84B));
+    final imagen = await grabadora.endRecording().toImage(ancho, alto);
+    return imagen.toByteData(format: ui.ImageByteFormat.png);
+  });
+  return bytes!.buffer.asUint8List();
+}
+
+/// Decodificar imágenes necesita el reloj real.
+Future<void> esperarImagenes(WidgetTester tester) async {
+  for (var i = 0; i < 5; i++) {
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 40)));
+    await tester.pump();
+  }
+}
 
 /// Guarda la pantalla en la carpeta `CAPTURAS`; sin esa variable no hace nada.
 /// `CAPTURAS=/ruta flutter test` sirve para comparar con `docs-app-movil/diseno/vistas`.

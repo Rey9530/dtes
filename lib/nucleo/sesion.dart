@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -103,6 +104,38 @@ class Cambios extends Notifier<int> {
   void avisar() => state++;
 }
 
+/// Logo de la empresa que entró, o `null` si no tiene. Va aparte de la sesión porque puede pesar más de 1 MB.
+final logoProvider = NotifierProvider<Logo, Uint8List?>(Logo.new);
+
+class Logo extends Notifier<Uint8List?> {
+  @override
+  Uint8List? build() => null;
+
+  Future<void> recuperar() async {
+    try {
+      state = await ref.read(archivosProvider).leerLogo();
+    } on Object {
+      // Sin logo la app funciona igual; vuelve a llegar al renovar la sesión.
+    }
+  }
+
+  /// Recibe la imagen como la envía el servidor: `data:image/png;base64,…`, vacía o nula.
+  Future<void> cambiar(String imagen) async {
+    Uint8List? bytes;
+    try {
+      if (imagen.isNotEmpty) bytes = base64Decode(imagen.split(',').last.trim());
+    } on FormatException {
+      // Imagen dañada: como si no tuviera.
+    }
+    state = bytes;
+    try {
+      await ref.read(archivosProvider).guardarLogo(bytes);
+    } on Object {
+      // Se ve mientras la app siga abierta.
+    }
+  }
+}
+
 final sesionProvider = NotifierProvider<ControlSesion, Sesion>(ControlSesion.new);
 
 class ControlSesion extends Notifier<Sesion> {
@@ -132,7 +165,9 @@ class ControlSesion extends Notifier<Sesion> {
         final j = jsonDecode(guardado) as Map<String, dynamic>;
         _api.token = j['token'] as String;
         _renovada = DateTime.parse(j['renovada'] as String);
-        state = Sesion(FaseSesion.abierta, usuario: Usuario.deJson(j['usuario'] as Map<String, dynamic>));
+        final usuario = Usuario.deJson(j['usuario'] as Map<String, dynamic>);
+        await ref.read(logoProvider.notifier).recuperar();
+        state = Sesion(FaseSesion.abierta, usuario: usuario);
         await renovarSiHaceFalta();
         return;
       }
@@ -184,6 +219,7 @@ class ControlSesion extends Notifier<Sesion> {
     _renovada = DateTime.now();
     state = Sesion(FaseSesion.abierta, usuario: Usuario.deJson(datos));
     await _guardar();
+    await ref.read(logoProvider.notifier).cambiar(aTexto(datos['icono_sistema']));
   }
 
   Future<void> _cerrar({required bool vencida}) async {
@@ -194,6 +230,7 @@ class ControlSesion extends Notifier<Sesion> {
     await almacen.guardar(_clave, null);
     // Si solo venció la sesión, la venta espera a que el mismo usuario vuelva a entrar.
     if (!vencida) await almacen.guardar(claveVenta, null);
+    await ref.read(logoProvider.notifier).cambiar('');
   }
 
   Future<void> _guardar() => ref

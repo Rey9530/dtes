@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:helixsys_erp/nucleo/api.dart';
@@ -116,6 +117,65 @@ void main() {
     entorno.servidor.responder('GET /suscripcion/estado', {'estado': 'al_dia'});
     expect(await control().consultarCuenta(), isTrue);
     expect(sesion().fase, FaseSesion.abierta);
+  });
+
+  group('logo de la empresa', () {
+    Uint8List? logo() => entorno.contenedor.read(logoProvider);
+    const imagen = 'data:image/png;base64,AQID';
+
+    Future<void> entrarCon(Object? icono) async {
+      entorno.servidor.responder('POST /auth/sign-in', {...usuarioPrueba, 'token': 'nuevo', 'icono_sistema': icono});
+      await control().entrar('andrea@cafe-ejemplo.test', 'clave');
+    }
+
+    test('se guarda al entrar, fuera de la sesión, y se borra al salir', () async {
+      await iniciar(Entorno(conSesion: false));
+      await entrarCon(imagen);
+      expect(logo(), [1, 2, 3]);
+      expect(entorno.archivos.logo, [1, 2, 3]);
+      expect(entorno.almacen.datos['sesion'], isNot(contains('AQID')));
+
+      await control().salir();
+      expect(logo(), isNull);
+      expect(entorno.archivos.logo, isNull);
+    });
+
+    test('vacío, nulo o dañado: se entra sin logo', () async {
+      await iniciar(Entorno(conSesion: false));
+      for (final icono in ['', null, 'data:image/png;base64,¡mal!']) {
+        entorno.archivos.logo = Uint8List(1);
+        await entrarCon(icono);
+        expect(sesion().fase, FaseSesion.abierta);
+        expect(logo(), isNull);
+        expect(entorno.archivos.logo, isNull);
+      }
+    });
+
+    test('al abrir la app sale del teléfono, sin usar la red', () async {
+      await iniciar(Entorno()..archivos.logo = Uint8List.fromList([9]));
+      expect(logo(), [9]);
+      expect(entorno.servidor.recibidas, isEmpty);
+    });
+
+    test('al renovar la sesión se actualiza', () async {
+      final e = Entorno(conSesion: false)..archivos.logo = Uint8List.fromList([9]);
+      guardarSesion(e, antiguedad: const Duration(days: 2));
+      e.servidor.responder('POST /auth/sign-in-with-token', {
+        ...usuarioPrueba,
+        'token': 'nuevo',
+        'icono_sistema': imagen,
+      });
+      await iniciar(e);
+      expect(logo(), [1, 2, 3]);
+    });
+
+    test('al vencer la sesión se borra', () async {
+      await iniciar(Entorno()..archivos.logo = Uint8List.fromList([9]));
+      entorno.servidor.fallar('GET /perfil', const Falla(401, 'Unauthorized'));
+      await expectLater(api().get('/perfil'), throwsA(isA<ErrorApi>()));
+      await pumpEventQueue();
+      expect(entorno.archivos.logo, isNull);
+    });
   });
 
   group('errores de la API', () {

@@ -89,6 +89,45 @@ extension<T> on AsyncValue<T> {
   bool get fallo => hasError && !isLoading;
 }
 
+/// El logo de la empresa sobre blanco, porque muchos son oscuros. Sin logo, el de HelixSYS.
+class _LogoEmpresa extends ConsumerWidget {
+  const _LogoEmpresa(this.empresa);
+
+  final String empresa;
+
+  static const _ancho = 96.0;
+  static const _alto = 40.0;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final isotipo = Image.asset('assets/marca/helixsys-isotipo.png', width: 44, height: 24, semanticLabel: 'HelixSYS');
+    final logo = ref.watch(logoProvider);
+    if (logo == null) return isotipo;
+    final densidad = MediaQuery.devicePixelRatioOf(context);
+    return Image(
+      // Algunos logos miden miles de píxeles: se cargan ya reducidos.
+      image: ResizeImage(
+        MemoryImage(logo),
+        width: (_ancho * densidad).round(),
+        height: (_alto * densidad).round(),
+        policy: ResizeImagePolicy.fit,
+      ),
+      fit: BoxFit.contain,
+      semanticLabel: 'Logo de $empresa',
+      errorBuilder: (_, _, _) => isotipo,
+      frameBuilder: (_, imagen, cuadro, _) => cuadro == null
+          ? const SizedBox.square(dimension: _alto + 8)
+          : Container(
+              padding: const EdgeInsets.all(4),
+              constraints: const BoxConstraints(maxWidth: _ancho + 8),
+              height: _alto + 8,
+              decoration: BoxDecoration(color: Colores.tarjeta, borderRadius: BorderRadius.circular(8)),
+              child: imagen,
+            ),
+    );
+  }
+}
+
 class _Encabezado extends ConsumerWidget {
   const _Encabezado(this.indicadores, {required this.alReintentar});
 
@@ -111,7 +150,7 @@ class _Encabezado extends ConsumerWidget {
           Row(
             spacing: 12,
             children: [
-              Image.asset('assets/marca/helixsys-isotipo.png', width: 44, height: 24, semanticLabel: 'HelixSYS'),
+              _LogoEmpresa(usuario?.empresa ?? ''),
               Expanded(
                 child: Semantics(
                   header: true,

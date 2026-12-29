@@ -8,7 +8,7 @@ import 'package:share_plus/share_plus.dart';
 
 final archivosProvider = Provider<Archivos>((ref) => const Archivos());
 
-/// Compartir e imprimir documentos. Las copias temporales no se conservan.
+/// Compartir e imprimir documentos, sin conservar copias, y recordar el logo de la empresa.
 class Archivos {
   const Archivos();
 
@@ -25,6 +25,23 @@ class Archivos {
 
   Future<void> imprimir(Uint8List bytes, String nombre) =>
       Printing.layoutPdf(name: nombre, onLayout: (_) async => bytes);
+
+  Future<File> _logo() async => File('${(await getApplicationSupportDirectory()).path}/logo');
+
+  Future<Uint8List?> leerLogo() async {
+    final archivo = await _logo();
+    return archivo.existsSync() ? archivo.readAsBytes() : null;
+  }
+
+  /// Con `null` borra el que hubiera.
+  Future<void> guardarLogo(Uint8List? bytes) async {
+    final archivo = await _logo();
+    if (bytes != null) {
+      await archivo.writeAsBytes(bytes);
+    } else if (archivo.existsSync()) {
+      await archivo.delete();
+    }
+  }
 
   /// Al abrir la app y al cerrar sesión.
   Future<void> limpiar() async {

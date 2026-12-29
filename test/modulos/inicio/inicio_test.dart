@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -63,6 +65,48 @@ void main() {
     await t.binding.handlePopRoute();
     await asentar(t);
     expect(find.text('Venta bruta hoy'), findsOneWidget);
+  });
+
+  group('logo de la empresa', () {
+    Finder logo() => find.bySemanticsLabel('Logo de Café Ejemplo');
+    Finder isotipo() => find.bySemanticsLabel('HelixSYS');
+
+    testWidgets('sin logo se ve el de HelixSYS', (t) async {
+      await abrirApp(t, e);
+      expect(isotipo(), findsOneWidget);
+      expect(logo(), findsNothing);
+    });
+
+    for (final (nombre, ancho, alto) in const [('cuadrado', 300, 300), ('muy-ancho', 4000, 280), ('alto', 200, 900)]) {
+      testWidgets('$nombre: entra completo y sin deformar', (t) async {
+        e.archivos.logo = await logoPrueba(t, ancho, alto);
+        await abrirApp(t, e);
+        await esperarImagenes(t);
+        await capturar(t, '02-inicio-logo-$nombre');
+        expect(logo(), findsOneWidget);
+        expect(isotipo(), findsNothing);
+        final placa = t.getSize(find.ancestor(of: find.byType(RawImage), matching: find.byType(Container)).first);
+        expect(placa.height, 48);
+        expect(placa.width, lessThanOrEqualTo(104));
+        expect(find.text('Café Ejemplo'), findsOneWidget);
+      });
+    }
+
+    testWidgets('imagen dañada: se ve el de HelixSYS', (t) async {
+      e.archivos.logo = Uint8List.fromList([1, 2, 3]);
+      await abrirApp(t, e);
+      await esperarImagenes(t);
+      expect(isotipo(), findsOneWidget);
+      expect(t.takeException(), isNull);
+    });
+
+    testWidgets('con letra grande en un teléfono pequeño', (t) async {
+      e.archivos.logo = await logoPrueba(t, 4000, 280);
+      await abrirApp(t, e, escalaTexto: 2, tamano: const Size(320, 568));
+      await esperarImagenes(t);
+      await capturar(t, '02-inicio-logo-letra-grande');
+      expect(t.takeException(), isNull);
+    });
   });
 
   testWidgets('letra grande en un teléfono pequeño', (t) async {
