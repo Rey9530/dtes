@@ -20,6 +20,10 @@ import 'modulos/errores/pantalla_error.dart';
 import 'modulos/facturas/pantalla_factura.dart';
 import 'modulos/facturas/pantalla_facturas.dart';
 import 'modulos/inicio/pantalla_inicio.dart';
+import 'modulos/perfil/datos_perfil.dart' show Perfil;
+import 'modulos/perfil/pantalla_clave.dart';
+import 'modulos/perfil/pantalla_datos.dart';
+import 'modulos/perfil/pantalla_perfil.dart';
 import 'modulos/vender/pantalla_vender.dart';
 import 'nucleo/sesion.dart';
 
@@ -92,6 +96,9 @@ final rutasProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(path: '/cuenta', builder: (_, estado) => PantallaCuenta(estado.extra! as CuentaPorCobrar)),
       GoRoute(path: '/cuenta/pago', builder: (_, estado) => PantallaPago(estado.extra! as CuentaPorCobrar)),
+      GoRoute(path: '/perfil', builder: (_, _) => const PantallaPerfil()),
+      GoRoute(path: '/perfil/datos', builder: (_, estado) => PantallaDatos(estado.extra! as Perfil)),
+      GoRoute(path: '/perfil/clave', builder: (_, _) => const PantallaClave()),
       GoRoute(path: '/error/:id', builder: (_, estado) => PantallaError(_id(estado))),
       GoRoute(path: '/contingencia', builder: (_, _) => const PantallaContingencia()),
       GoRoute(
