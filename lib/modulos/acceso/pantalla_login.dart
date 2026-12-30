@@ -88,6 +88,7 @@ class _PantallaLoginState extends ConsumerState<PantallaLogin> {
             children: [
               Campo(
                 'Correo electrónico',
+                identificador: 'login_correo',
                 control: _correo,
                 pista: 'nombre@empresa.com',
                 icono: 'mail-line',
@@ -98,6 +99,7 @@ class _PantallaLoginState extends ConsumerState<PantallaLogin> {
               ),
               Campo(
                 'Contraseña',
+                identificador: 'login_clave',
                 control: _clave,
                 pista: 'Tu contraseña',
                 icono: 'lock-line',
@@ -125,7 +127,12 @@ class _PantallaLoginState extends ConsumerState<PantallaLogin> {
         ),
         Transform.translate(
           offset: const Offset(0, -16),
-          child: Boton(_ocupado ? 'Verificando…' : 'Iniciar sesión', ocupado: _ocupado, alTocar: _entrar),
+          child: Boton(
+            _ocupado ? 'Verificando…' : 'Iniciar sesión',
+            identificador: 'login_entrar',
+            ocupado: _ocupado,
+            alTocar: _entrar,
+          ),
         ),
       ],
     );

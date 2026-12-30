@@ -88,6 +88,7 @@ class Campo extends StatefulWidget {
     this.accion,
     this.autocompletar,
     this.foco,
+    this.identificador,
   });
 
   final String etiqueta;
@@ -111,6 +112,9 @@ class Campo extends StatefulWidget {
   final TextInputAction? accion;
   final Iterable<String>? autocompletar;
   final FocusNode? foco;
+
+  /// Nombre fijo para las pruebas con Maestro. No se lee en voz alta.
+  final String? identificador;
 
   @override
   State<Campo> createState() => _CampoState();
@@ -144,6 +148,7 @@ class _CampoState extends State<Campo> {
       error: w.error,
       ayuda: w.ayuda,
       child: Semantics(
+        identifier: w.identificador,
         label: w.etiqueta,
         child: TextField(
           controller: w.control,

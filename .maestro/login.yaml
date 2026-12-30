@@ -1,0 +1,71 @@
+# Login incorrecto y luego correcto, contra el servidor LOCAL. No usar con la versión de lanzamiento: apunta a producción.
+# Lee el usuario y la clave del entorno: MAESTRO_USUARIO y MAESTRO_CLAVE.
+#
+# Desde app_movil/, con el servidor en el puerto 3011 y el APK debug compilado con
+# --dart-define=API_URL=http://127.0.0.1:3011:
+#   adb reverse tcp:3011 tcp:3011
+#   (set -a; . herramientas/pruebas.env; MAESTRO_USUARIO="$USUARIO" MAESTRO_CLAVE="$CLAVE" \
+#     maestro test --test-output-dir build/maestro .maestro/login.yaml)
+#
+# Los registros de Maestro pueden contener la clave escrita: no compartirlos.
+appId: dev.helixsys.dtes
+name: Login
+---
+- assertTrue:
+    condition: ${typeof MAESTRO_USUARIO !== 'undefined' && typeof MAESTRO_CLAVE !== 'undefined'}
+    label: Hay usuario y clave en el entorno
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible:
+      id: login_entrar
+    timeout: 20000
+- takeScreenshot: 01-login
+
+# 1. Clave incorrecta
+- tapOn:
+    id: login_correo
+- inputText:
+    text: ${MAESTRO_USUARIO}
+    label: Escribir el usuario
+- tapOn:
+    id: login_clave
+- inputText:
+    text: clave-incorrecta
+    label: Escribir una clave incorrecta
+- hideKeyboard
+- tapOn:
+    id: login_entrar
+- extendedWaitUntil:
+    visible: El usuario o clave son incorrectos
+    timeout: 15000
+- assertVisible:
+    id: login_entrar
+- takeScreenshot: 02-login-incorrecto
+
+# 2. Clave correcta. Se empieza de cero para no depender de borrar los campos.
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible:
+      id: login_entrar
+    timeout: 20000
+- tapOn:
+    id: login_correo
+- inputText:
+    text: ${MAESTRO_USUARIO}
+    label: Escribir el usuario
+- tapOn:
+    id: login_clave
+- inputText:
+    text: ${MAESTRO_CLAVE}
+    label: Escribir la clave
+- hideKeyboard
+- tapOn:
+    id: login_entrar
+- extendedWaitUntil:
+    visible: "[\\s\\S]*Venta bruta hoy[\\s\\S]*"
+    timeout: 20000
+- assertNotVisible:
+    id: login_entrar
+- takeScreenshot: 03-login-correcto

@@ -18,6 +18,7 @@ class Boton extends StatelessWidget {
     this.alto = 48,
     this.tamanoTexto = 16,
     this.margen = 20,
+    this.identificador,
   });
 
   final String rotulo;
@@ -28,6 +29,9 @@ class Boton extends StatelessWidget {
   final double alto;
   final double tamanoTexto;
   final double margen;
+
+  /// Nombre fijo para las pruebas con Maestro. No se lee en voz alta.
+  final String? identificador;
 
   @override
   Widget build(BuildContext context) {
@@ -46,6 +50,7 @@ class Boton extends StatelessWidget {
 
     return Semantics(
       container: true,
+      identifier: identificador,
       button: true,
       enabled: activo,
       liveRegion: ocupado,

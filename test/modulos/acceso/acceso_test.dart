@@ -37,6 +37,13 @@ void main() {
       expect(find.text('Iniciar sesión'), findsNothing);
     });
 
+    testWidgets('los campos y el botón tienen identificador para Maestro', (t) async {
+      await abrirApp(t, e);
+      for (final id in ['login_correo', 'login_clave', 'login_entrar']) {
+        expect(find.bySemanticsIdentifier(id), findsOneWidget, reason: id);
+      }
+    });
+
     testWidgets('verificando', (t) async {
       await abrirApp(t, e);
       e.servidor.esperar('POST /auth/sign-in');
