@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../diseno/diseno.dart';
+import '../../nucleo/configuracion.dart';
+import '../../nucleo/enlaces.dart';
 import '../../nucleo/errores.dart';
 import '../../nucleo/sesion.dart';
 import '../vender/datos_venta.dart' show ventaProvider;
@@ -70,6 +72,11 @@ class _PantallaPerfilState extends ConsumerState<PantallaPerfil> {
                 alTocar: () => _abrir('/perfil/datos', datos: p),
               ),
               FilaEnlace('Actualizar contraseña', icono: 'lock-line', alTocar: () => _abrir('/perfil/clave')),
+              FilaEnlace(
+                'Política de privacidad',
+                icono: 'file-list-3-line',
+                alTocar: () => abrirEnlace(context, politicaPrivacidad),
+              ),
             ],
           ),
         ],
@@ -142,7 +149,7 @@ class _Cargando extends StatelessWidget {
         ),
         Tarjeta.lista(
           filas: [
-            for (var i = 0; i < 2; i++)
+            for (var i = 0; i < 3; i++)
               const Padding(
                 padding: EdgeInsets.symmetric(horizontal: 16, vertical: 20),
                 child: Row(spacing: 14, children: [Esqueleto(22, 22), Esqueleto(180, 16)]),

@@ -40,6 +40,13 @@ void main() {
     expect(find.text('Casa Matriz · Facturación'), findsOneWidget);
   });
 
+  testWidgets('abre la política de privacidad', (t) async {
+    final enlaces = anotarEnlaces(t);
+    await abrir(t);
+    await tocar(t, find.text('Política de privacidad'));
+    expect(enlaces, ['https://helixsys.dev/politicas/']);
+  });
+
   testWidgets('cargando', (t) async {
     e.servidor.esperar('GET /perfil');
     await abrir(t);

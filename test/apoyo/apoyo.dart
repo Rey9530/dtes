@@ -271,3 +271,16 @@ Future<void> provocar(WidgetTester tester, Entorno e, String ruta) async {
   unawaited(e.contenedor.read(apiProvider).get(ruta).then((_) {}, onError: (_) {}));
   await asentar(tester);
 }
+
+/// Anota los enlaces que la app pide abrir. `abre: false` simula un teléfono sin aplicación para ellos.
+List<String> anotarEnlaces(WidgetTester tester, {bool abre = true}) {
+  final enlaces = <String>[];
+  const canal = MethodChannel('plugins.flutter.io/url_launcher');
+  final mensajero = tester.binding.defaultBinaryMessenger;
+  mensajero.setMockMethodCallHandler(canal, (llamada) async {
+    if (llamada.method == 'launch') enlaces.add((llamada.arguments as Map)['url'] as String);
+    return abre;
+  });
+  addTearDown(() => mensajero.setMockMethodCallHandler(canal, null));
+  return enlaces;
+}

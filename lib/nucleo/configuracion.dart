@@ -8,3 +8,6 @@ const urlApi = kReleaseMode
 
 const whatsappSoporte = 'https://wa.me/50360004443';
 const correoSoporte = 'asistencia@helixsys.dev';
+
+/// Google Play exige que se pueda abrir desde la app. La página está en `paginaweb/html/politicas/`.
+const politicaPrivacidad = 'https://helixsys.dev/politicas/';

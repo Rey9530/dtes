@@ -160,6 +160,20 @@ void main() {
     expect(find.text('Ingresa tus credenciales para continuar.'), findsOneWidget);
   });
 
+  testWidgets('la política de privacidad se abre sin iniciar sesión', (t) async {
+    final enlaces = anotarEnlaces(t);
+    await abrirApp(t, e);
+    await tocar(t, find.text('Política de privacidad'));
+    expect(enlaces, ['https://helixsys.dev/politicas/']);
+  });
+
+  testWidgets('avisa si el teléfono no puede abrir la política', (t) async {
+    anotarEnlaces(t, abre: false);
+    await abrirApp(t, e);
+    await tocar(t, find.text('Política de privacidad'));
+    expect(find.text('No hay una aplicación para abrir este enlace.'), findsOneWidget);
+  });
+
   testWidgets('letra grande en un teléfono pequeño', (t) async {
     await abrirApp(t, e, escalaTexto: 2, tamano: const Size(320, 568));
     await capturar(t, '01-login-letra-grande');

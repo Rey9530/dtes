@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../../diseno/diseno.dart';
 import '../../nucleo/configuracion.dart';
+import '../../nucleo/enlaces.dart';
 
 /// Fondo oscuro con el logo arriba y una hoja clara debajo. Lo usan el acceso y la cuenta bloqueada.
 class MarcoAcceso extends StatelessWidget {
@@ -142,14 +142,8 @@ class Soporte extends StatelessWidget {
   final String mensaje;
   final bool derechos;
 
-  Future<void> _abrir(BuildContext context, String enlace) async {
-    final abierto = await launchUrl(Uri.parse(enlace), mode: LaunchMode.externalApplication).onError((_, _) => false);
-    if (!abierto && context.mounted) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(const SnackBar(content: Text('No hay una aplicación para abrir este contacto.')));
-    }
-  }
+  Future<void> _abrir(BuildContext context, String enlace) =>
+      abrirEnlace(context, enlace, siFalla: 'No hay una aplicación para abrir este contacto.');
 
   @override
   Widget build(BuildContext context) => Column(
@@ -169,7 +163,15 @@ class Soporte extends StatelessWidget {
         tamanoTexto: 15,
         alTocar: () => _abrir(context, 'mailto:$correoSoporte'),
       ),
-      if (derechos) Text('© ${DateTime.now().year} HelixSYS. Derechos reservados.', style: apagado(12)),
+      if (derechos) ...[
+        Boton(
+          'Política de privacidad',
+          tipo: TipoBoton.texto,
+          tamanoTexto: 14,
+          alTocar: () => abrirEnlace(context, politicaPrivacidad),
+        ),
+        Text('© ${DateTime.now().year} HelixSYS. Derechos reservados.', style: apagado(12)),
+      ],
     ],
   );
 }
